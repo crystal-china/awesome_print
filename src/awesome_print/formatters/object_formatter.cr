@@ -58,7 +58,7 @@ module AwesomePrint
         {% for ivar in T.instance_vars %}
           key = colorize("@{{ ivar.id }}", :variable)
           value = @object.@{{ ivar.id }}
-          entries << {inspector.recursive_reference?(value), key, inspector.awesome(value)}
+          entries << {inspector.recursive_reference?(value), key, indented { inspector.awesome(value) }}
         {% end %}
 
         if inspector.order.sorted?

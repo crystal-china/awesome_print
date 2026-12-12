@@ -2,7 +2,7 @@ module AwesomePrint
   module Formatters
     abstract class BaseFormatter
       DEFAULT_LIMIT_SIZE = 7
-      INDENT_CACHE = (0..100).map { |i| " " * i }
+      INDENT_CACHE       = (0..100).map { |i| " " * i }
 
       getter inspector : Inspector
 
@@ -222,7 +222,7 @@ module AwesomePrint
         effective_width = width + value.size - colorless_size(value)
 
         if inspector.indent_size.positive?
-          value.rjust(effective_width)
+          "#{outdent}#{value.rjust(effective_width)}"
         elsif inspector.indent_size.zero?
           "#{indent}#{value.ljust(effective_width)}"
         else

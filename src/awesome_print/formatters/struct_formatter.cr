@@ -125,7 +125,7 @@ module AwesomePrint
         {% for ivar in T.instance_vars %}
           key = colorize("@{{ ivar.id }}", :variable)
           value = @struct.@{{ ivar.id }}
-          entries << {key, inspector.awesome(value)}
+          entries << {key, indented { inspector.awesome(value) }}
         {% end %}
 
         if inspector.order.sorted?
