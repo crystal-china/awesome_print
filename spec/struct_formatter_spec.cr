@@ -46,6 +46,39 @@ PointForAwesomePrint {
 TEXT
   end
 
+  [2, 3, 100].each do |limit|
+    it "preserves all fields and indentation when limit #{limit} does not truncate the struct" do
+      output = AwesomePrint.format(PointForAwesomePrint.new(3, 4), indent_size: 2, limit: limit)
+
+      output.should eq <<-TEXT
+PointForAwesomePrint {
+  @x = 3,
+  @y = 4
+}
+TEXT
+    end
+  end
+
+  it "keeps truncating multiline struct fields when the limit is smaller than the field count" do
+    output = AwesomePrint.format(PointForAwesomePrint.new(3, 4), indent_size: 2, limit: 1)
+
+    output.should eq <<-TEXT
+PointForAwesomePrint {
+  @x = 3 .. @y = 4
+}
+TEXT
+  end
+
+  it "expands custom inspect structs in raw mode with a large limit" do
+    output = AwesomePrint.format(MethodLikeForAwesomePrint.new("ccc"), indent_size: 2, raw: true, limit: 100)
+
+    output.should eq <<-TEXT
+MethodLikeForAwesomePrint {
+  @name = "ccc"
+}
+TEXT
+  end
+
   it "formats structs on a single line when multiline is disabled" do
     inspector = AwesomePrint::Inspector.new(multiline: false, colors_enabled: false)
     output = AwesomePrint::Formatters::StructFormatter.new(PointForAwesomePrint.new(3, 4), inspector).format
