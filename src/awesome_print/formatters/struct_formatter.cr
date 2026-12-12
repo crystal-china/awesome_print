@@ -95,7 +95,10 @@ module AwesomePrint
       end
 
       private def single_line_struct : String
-        "#{struct_prefix} #{colorize("{", :array)} #{single_line_field_lines.join(", ")} #{colorize("}", :array)}"
+        data = single_line_field_lines
+        data = limited_inline_values(data) if should_be_limited?
+
+        "#{struct_prefix} #{colorize("{", :array)} #{data.join(", ")} #{colorize("}", :array)}"
       end
 
       private def field_lines : Array(String)
