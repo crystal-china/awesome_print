@@ -72,16 +72,6 @@ module AwesomePrint
         {% end %}
       end
 
-      protected def mapping_omission(first, last) : String
-        "#{omitted_field_label(first)} .. #{omitted_field_label(last)}"
-      end
-
-      private def omitted_field_label(entry) : String
-        key, index, recursive = entry
-        # Cycle placeholders do not descend into the omitted object.
-        recursive ? "#{key}#{colorize(" = ", :hash)}#{render_field(index)}" : key
-      end
-
       private def field_name(colored_key : String) : String
         colorless(colored_key)
       end

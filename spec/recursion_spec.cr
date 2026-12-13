@@ -38,13 +38,13 @@ describe AwesomePrint::Inspector do
     output.index("@name = \"Diana\"").not_nil!.should be < output.index("@friend = ...RecursivePersonForAwesomePrint...").not_nil!
   end
 
-  it "keeps recursive fields visible when limit is applied" do
+  it "shows only field names when recursive fields are omitted" do
     person = RecursivePersonForAwesomePrint.new("Diana")
     person.friend = person
 
-    output = AwesomePrint::Inspector.new(indent_size: 2, colors_enabled: false, limit: 1).awesome(person)
+    output = AwesomePrint.format(person, indent_size: 2, object_id: false, limit: 1)
 
-    output.should contain("@friend = ...RecursivePersonForAwesomePrint...")
+    output.should eq("#<RecursivePersonForAwesomePrint {\n  @name .. @friend\n}>")
   end
 
   it "replaces recursive arrays with an array placeholder" do

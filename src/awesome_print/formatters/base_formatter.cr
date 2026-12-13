@@ -185,7 +185,9 @@ module AwesomePrint
 
           lines << if inspector.multiline
             indented do
-              "#{indent}#{mapping_omission(entries[head], entries[entries.size - tail - 1])}"
+              first_key = entries[head][0]
+              last_key = entries[entries.size - tail - 1][0]
+              "#{indent}#{first_key} .. #{last_key}"
             end
           else
             ".."
@@ -197,10 +199,6 @@ module AwesomePrint
         end
 
         lines
-      end
-
-      protected def mapping_omission(first, last) : String
-        "#{first[0]} .. #{last[0]}"
       end
 
       protected def braced_mapping(lines : Array(String)) : String
