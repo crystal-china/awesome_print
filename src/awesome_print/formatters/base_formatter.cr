@@ -202,6 +202,41 @@ module AwesomePrint
         }
       end
 
+      protected def mapping_lines(entries, &)
+        lines = [] of String
+
+        if partition = limited_partition(entries.size)
+          head, tail = partition
+          head.times { |index| lines << yield entries[index] }
+
+          lines << if inspector.multiline
+            indented do
+              "#{indent}#{mapping_omission(entries[head], entries[entries.size - tail - 1])}"
+            end
+          else
+            ".."
+          end
+
+          tail.times { |offset| lines << yield entries[entries.size - tail + offset] }
+        else
+          entries.each { |entry| lines << yield entry }
+        end
+
+        lines
+      end
+
+      protected def mapping_omission(first, last) : String
+        "#{first[0]} .. #{last[0]}"
+      end
+
+      protected def braced_mapping(lines : Array(String)) : String
+        if inspector.multiline
+          "#{colorize("{", :array)}\n#{lines.join(",\n")}\n#{indent}#{colorize("}", :array)}"
+        else
+          "#{colorize("{", :array)} #{lines.join(", ")} #{colorize("}", :array)}"
+        end
+      end
+
       def singleline_braced_collection(data : Array(String)) : String
         "#{colorize("{", :array)} #{limited_inline_values(data).join(", ")} #{colorize("}", :array)}"
       end

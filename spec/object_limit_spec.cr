@@ -8,7 +8,7 @@ private class ManyFieldsForAwesomePrint
     @d : Int32,
     @e : Int32,
     @f : Int32,
-    @g : Int32
+    @g : Int32,
   )
   end
 end
@@ -21,7 +21,7 @@ describe AwesomePrint::Formatters::ObjectFormatter do
 
     output.should contain("@a = 1")
     output.should contain("@b = 2")
-    output.should contain("@c = 3 .. @e = 5")
+    output.should contain("@c .. @e")
     output.should contain("@f = 6")
     output.should contain("@g = 7")
   end
@@ -33,7 +33,7 @@ describe AwesomePrint::Formatters::ObjectFormatter do
 
     output.should contain("@a = 1")
     output.should contain("@b = 2")
-    output.should contain("@c = 3 .. @e = 5")
+    output.should contain("@c .. @e")
     output.should contain("@f = 6")
     output.should contain("@g = 7")
   end

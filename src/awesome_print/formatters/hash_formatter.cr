@@ -10,22 +10,16 @@ module AwesomePrint
       def format : String
         return colorize("{}", :array) if hash.empty?
 
-        if inspector.multiline
-          multiline_braced_mapping(printable_hash, left_width(printable_keys))
-        else
-          singleline_braced_collection(printable_hash)
-        end
-      end
-
-      private def printable_hash : Array(String)
         keys = printable_keys
         width = left_width(keys)
 
-        keys.map do |key_string, value, key_type|
+        lines = mapping_lines(keys) do |key_string, value, key_type|
           indented do
             formatted_entry(key_string, value, key_type, width)
           end
         end
+
+        braced_mapping(lines)
       end
 
       private def printable_keys

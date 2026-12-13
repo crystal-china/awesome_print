@@ -93,7 +93,7 @@ TEXT
 
     output.should eq <<-TEXT
 PointForAwesomePrint {
-  @x = 3 .. @y = 4
+  @x .. @y
 }
 TEXT
   end

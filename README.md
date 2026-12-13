@@ -75,6 +75,11 @@ Common options:
 - `object_id: true`
 - `max_path_length: 42`
 
+When `limit` is set, only retained values are formatted. Multiline mappings and expanded
+objects show the omitted key or field range, such as `c: .. e:` or `@c .. @e`, without
+inspecting the omitted values. Single-line output uses `..`. With no limit, all entries
+are shown.
+
 ## Configuration
 
 Set global defaults with `AwesomePrint.configure`:

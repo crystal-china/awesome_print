@@ -86,7 +86,7 @@ TEXT
 {
   a: 1,
   b: 2,
-  c: 3 .. e: 5,
+  c: .. e:,
   f: 6,
   g: 7
 }
@@ -127,7 +127,7 @@ TEXT
 {
   "a" => 1,
   "b" => 2,
-  "c" => 3 .. "e" => 5,
+  "c" .. "e",
   "f" => 6,
   "g" => 7
 }
@@ -179,8 +179,8 @@ TEXT
   it "formats tuple, named tuple, and struct keys on a single line" do
     inspector = AwesomePrint::Inspector.new(indent_size: 2, colors_enabled: false)
     output = AwesomePrint::Formatters::HashFormatter.new({
-      {1, 2} => "tuple",
-      ({name: "Diana", rank: 1}) => "named",
+      {1, 2}                             => "tuple",
+      ({name: "Diana", rank: 1})         => "named",
       StructKeyForAwesomePrint.new(3, 4) => "struct",
     }, inspector).format
 

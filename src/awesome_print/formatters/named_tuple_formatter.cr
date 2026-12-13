@@ -10,40 +10,25 @@ module AwesomePrint
       def format : String
         return colorize("{}", :array) if named_tuple.empty?
 
-        if inspector.multiline
-          multiline_braced_mapping(printable_entries, left_width(printable_keys))
-        else
-          singleline_braced_collection(printable_entries)
-        end
-      end
+        entries = printable_entries
+        width = entries.max_of { |entry| colorless_size(entry[0]) } + inspector.indent_size.abs
 
-      private def printable_entries : Array(String)
-        keys = printable_keys
-        width = left_width(keys)
-
-        entries = named_tuple.to_a
-        entries = entries.sort_by(&.[0].to_s) if inspector.order.sorted?
-
-        entries.map do |key, value|
-          key_string = format_key(key)
+        lines = mapping_lines(entries) do |key_string, value|
           indented do
             formatted_entry(key_string, value, width)
           end
         end
+
+        braced_mapping(lines)
       end
 
-      private def printable_keys
-        keys = named_tuple.keys.to_a
-        keys = keys.sort if inspector.order.sorted?
+      private def printable_entries
+        entries = named_tuple.to_a
+        entries = entries.sort_by(&.[0].to_s) if inspector.order.sorted?
 
-        keys.map do |key|
-          format_key(key)
+        entries.map do |key, value|
+          {format_key(key), value}
         end
-      end
-
-      private def left_width(keys) : Int32
-        width = keys.max_of { |entry| colorless_size(entry) }
-        width + inspector.indent_size.abs
       end
 
       private def format_key(key) : String
