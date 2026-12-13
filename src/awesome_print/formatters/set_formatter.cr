@@ -38,7 +38,7 @@ module AwesomePrint
             io << ",\n"
           end
 
-          io << "#{indent(inspector.indent_size)}.."
+          io << indented { "#{indent}.." }
 
           if tail.positive?
             io << ",\n"

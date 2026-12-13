@@ -42,4 +42,23 @@ TEXT
 )
 TEXT
   end
+
+  it "aligns a nested set's omission with its elements" do
+    inspector = AwesomePrint::Inspector.new(indent_size: 2, index: false, limit: 3, colors_enabled: false)
+    value = [Set{1, 2, 3, 4, 5}]
+    expected = <<-TEXT
+[
+  (
+    1,
+    ..,
+    5
+  )
+]
+TEXT
+
+    AwesomePrint.format(value, inspector).should eq(expected)
+    io = IO::Memory.new
+    inspector.write_awesome(io, value)
+    io.to_s.should eq(expected)
+  end
 end
