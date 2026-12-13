@@ -1,9 +1,10 @@
 module AwesomePrint
   module Formatters
-    class ArrayFormatter(T) < BaseFormatter
-      getter array : Array(T)
+    # Keep the complete array type so unions such as Array(Int32) | Array(String) work.
+    class ArrayFormatter(A) < BaseFormatter
+      getter array : A
 
-      def initialize(@array : Array(T), inspector : Inspector)
+      def initialize(@array : A, inspector : Inspector)
         super(inspector)
       end
 

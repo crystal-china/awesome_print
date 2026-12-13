@@ -1,6 +1,6 @@
 module AwesomePrint
   module Formatters
-    class StaticArrayFormatter(T, N) < ArrayFormatter(T)
+    class StaticArrayFormatter(T, N) < ArrayFormatter(Array(T))
       getter static_array : StaticArray(T, N)
 
       def initialize(@static_array : StaticArray(T, N), inspector : Inspector)

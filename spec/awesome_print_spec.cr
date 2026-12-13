@@ -156,6 +156,27 @@ describe AwesomePrint do
     output.should eq("[\n    [0] 1,\n    [1] 2,\n    [2] 3\n]")
   end
 
+  it "formats a union of arrays with different element types" do
+    [true, false].each do |numbers|
+      value = numbers ? [1, 2] : ["a", "b"]
+      expected = numbers ? "[\n  [0] 1,\n  [1] 2\n]" : "[\n  [0] \"a\",\n  [1] \"b\"\n]"
+
+      AwesomePrint.format(value, indent_size: 2).should eq(expected)
+    end
+  end
+
+  it "prints and returns a union of arrays through ap!" do
+    [true, false].each do |numbers|
+      value = numbers ? [1, 2] : ["a", "b"]
+      expected = numbers ? "[ 1, 2 ]" : "[ \"a\", \"b\" ]"
+      io = IO::Memory.new
+      AwesomePrint.output = io
+
+      ap!(value, multiline: false, colors_enabled: false).should be(value)
+      io.to_s.should end_with("\n#{expected}\n")
+    end
+  end
+
   it "uses the same default indentation for ap! and AwesomePrint.format" do
     io = IO::Memory.new
     AwesomePrint.output = io
