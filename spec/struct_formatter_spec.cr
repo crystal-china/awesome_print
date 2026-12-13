@@ -61,6 +61,15 @@ private struct PrefixedMethodForAwesomePrint
   end
 end
 
+private struct SignatureForAwesomePrint
+  def initialize(@signature : String)
+  end
+
+  def inspect(io : IO)
+    io << @signature
+  end
+end
+
 private struct CustomInspectForAwesomePrint
   def inspect(io : IO)
     io << "custom domain value"
@@ -185,6 +194,38 @@ TEXT
       strip_ansi(output).should eq(value.inspect)
       AwesomePrint.format(value, colors_enabled: false).should eq(value.inspect)
     end
+  end
+
+  it "colors nested generic, union, and proc types and forall parameters" do
+    signature = "def call(value : Hash(String, Array(Int32 | Nil)), callback : Proc(Int32, String), &block : (T -> U)) : HTTP::Client? forall T, U"
+    value = SignatureForAwesomePrint.new(signature)
+    output = AwesomePrint.format(value, colors_enabled: true)
+
+    {"Hash", "String", "Array", "Int32", "Nil", "Proc", "T", "U", "HTTP::Client"}.each do |type|
+      output.should contain(AwesomePrint::Colors.class(type))
+    end
+    {"|", "->", "?"}.each do |punctuation|
+      output.should contain(AwesomePrint::Colors.hash(punctuation))
+    end
+    output.should contain(AwesomePrint::Colors.keyword("forall"))
+    strip_ansi(output).should eq(signature)
+    AwesomePrint.format(value, colors_enabled: false).should eq(signature)
+  end
+
+  it "distinguishes default literals from type annotations" do
+    signature = %(def call(state : Symbol = :ready, enabled = true, cached = false, tag = nil, count = 12, label = "forall :ready \\"quoted\\"", letter = ':'))
+    value = SignatureForAwesomePrint.new(signature)
+    output = AwesomePrint.format(value, colors_enabled: true)
+
+    output.should contain(AwesomePrint::Colors.class("Symbol"))
+    output.should contain(AwesomePrint::Colors.symbol(":ready"))
+    output.should contain(AwesomePrint::Colors.trueclass("true"))
+    output.should contain(AwesomePrint::Colors.falseclass("false"))
+    output.should contain(AwesomePrint::Colors.nilclass("nil"))
+    output.should contain(AwesomePrint::Colors.number("12"))
+    output.should contain(AwesomePrint::Colors.string(%("forall :ready \\"quoted\\"")))
+    output.should contain(AwesomePrint::Colors.string("':'"))
+    strip_ansi(output).should eq(signature)
   end
 
   it "leaves non-method custom inspect representations unchanged" do

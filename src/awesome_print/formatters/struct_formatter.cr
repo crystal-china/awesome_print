@@ -43,41 +43,40 @@ module AwesomePrint
 
           io << colorize(signature[prefix.size, index - prefix.size], :symbol)
 
-          colon_context = false
-          while index < signature.size
-            char = signature[index]
+          # Recognize tokens independently of nesting; a symbol's colon is not a type annotation.
+          tail = signature[index..].gsub(/
+            (?<string>"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')
+            | (?<symbol>:"(?:\\.|[^"\\])*"|:[\p{L}_][\p{L}\p{N}_]*[!?=]?)
+            | (?<identifier>[\p{L}_][\p{L}\p{N}_]*(?:::[\p{L}_][\p{L}\p{N}_]*)*)
+            | (?<number>\d+(?:_\d+)*(?:\.\d+(?:_\d+)*)?(?:_[iuf]\d+)?)
+            | (?<punctuation>::|->|[()\[\]{},:|?*&=])
+          /x) do |token, match|
+            category = if match["string"]?
+                         :string
+                       elsif match["symbol"]?
+                         :symbol
+                       elsif match["number"]?
+                         :number
+                       elsif match["punctuation"]?
+                         :hash
+                       else
+                         case token
+                         when "forall" then :keyword
+                         when "true"   then :trueclass
+                         when "false"  then :falseclass
+                         when "nil"    then :nilclass
+                         else
+                           :class if token[0].uppercase?
+                         end
+                       end
 
-            if char == '"'
-              closing = index + 1
-              escaped = false
-              while closing < signature.size
-                current = signature[closing]
-                if current == '"' && !escaped
-                  break
-                end
-                escaped = current == '\\' && !escaped
-                escaped = false unless current == '\\'
-                closing += 1
-              end
-              io << colorize(signature[index..closing], :string)
-              index = closing + 1
-            elsif char.in?('(', ')', ',', ':')
-              io << colorize(char.to_s, :hash)
-              colon_context = char == ':'
-              index += 1
-            elsif colon_context && (char.alphanumeric? || char.in?('_', ':', '.', '?'))
-              start = index
-              while index < signature.size && (signature[index].alphanumeric? || signature[index].in?('_', ':', '.', '?'))
-                index += 1
-              end
-              io << colorize(signature[start, index - start], :class)
-              colon_context = false
+            if category
+              colorize(token, category)
             else
-              io << char
-              colon_context = false unless char.whitespace?
-              index += 1
+              token
             end
           end
+          io << tail
         end
       end
 
