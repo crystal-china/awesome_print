@@ -43,14 +43,15 @@ module AwesomePrint
       end
 
       private def formatted_entry(key_string : String, value, width : Int32) : String
-        case inspector.hash_format
-        when .json?
-          "#{align(key_string, width)}#{colorize(": ", :hash)}#{inspector.awesome(value)}"
-        when .rocket?
-          "#{align(key_string, width)}#{colorize(" => ", :hash)}#{inspector.awesome(value)}"
-        else
-          "#{align(key_string, width)} #{inspector.awesome(value)}"
-        end
+        prefix = case inspector.hash_format
+                 when .json?
+                   "#{align(key_string, width)}#{colorize(": ", :hash)}"
+                 when .rocket?
+                   "#{align(key_string, width)}#{colorize(" => ", :hash)}"
+                 else
+                   "#{align(key_string, width)} "
+                 end
+        prefix_value(prefix) { inspector.awesome(value) }
       end
     end
   end

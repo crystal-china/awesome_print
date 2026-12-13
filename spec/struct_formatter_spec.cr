@@ -199,7 +199,7 @@ TEXT
   it "colors nested generic, union, and proc types and forall parameters" do
     signature = "def call(value : Hash(String, Array(Int32 | Nil)), callback : Proc(Int32, String), &block : (T -> U)) : HTTP::Client? forall T, U"
     value = SignatureForAwesomePrint.new(signature)
-    output = AwesomePrint.format(value, colors_enabled: true)
+    output = AwesomePrint.format(value, colors_enabled: true, width: nil)
 
     {"Hash", "String", "Array", "Int32", "Nil", "Proc", "T", "U", "HTTP::Client"}.each do |type|
       output.should contain(AwesomePrint::Colors.class(type))
@@ -209,13 +209,13 @@ TEXT
     end
     output.should contain(AwesomePrint::Colors.keyword("forall"))
     strip_ansi(output).should eq(signature)
-    AwesomePrint.format(value, colors_enabled: false).should eq(signature)
+    AwesomePrint.format(value, colors_enabled: false, width: nil).should eq(signature)
   end
 
   it "distinguishes default literals from type annotations" do
     signature = %(def call(state : Symbol = :ready, enabled = true, cached = false, tag = nil, count = 12, label = "forall :ready \\"quoted\\"", letter = ':'))
     value = SignatureForAwesomePrint.new(signature)
-    output = AwesomePrint.format(value, colors_enabled: true)
+    output = AwesomePrint.format(value, colors_enabled: true, width: nil)
 
     output.should contain(AwesomePrint::Colors.class("Symbol"))
     output.should contain(AwesomePrint::Colors.symbol(":ready"))

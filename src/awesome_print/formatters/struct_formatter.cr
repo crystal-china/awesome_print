@@ -12,7 +12,7 @@ module AwesomePrint
           @struct.pretty_inspect(indent: inspector.indent_size).to_s
         {% else %}
           {% if T.overrides?(Struct, "inspect") %}
-            return colorize_inspect_representation(@struct.inspect) unless inspector.raw
+            return format_inspect_representation(@struct.inspect) unless inspector.raw
           {% end %}
 
           if inspector.multiline
@@ -23,11 +23,85 @@ module AwesomePrint
         {% end %}
       end
 
-      private def colorize_inspect_representation(inspected : String) : String
-        return inspected unless inspector.colorize?
+      private def format_inspect_representation(inspected : String) : String
         return inspected unless match = /\A(?:(?:private|protected) )?(?:abstract )?def /.match(inspected)
 
+        if inspector.multiline && (width = inspector.width) && inspector.current_column + inspected.size > width && !inspected.includes?('\n')
+          if (opening = inspected.index('(', match[0].size)) && (arguments = method_arguments(inspected, opening))
+            parts, closing = arguments
+            return layout_method_signature(inspected, match[0], opening, parts, closing) unless parts.empty?
+          end
+        end
+
+        return inspected unless inspector.colorize?
         colorize_method_signature(inspected, match[0])
+      end
+
+      private def layout_method_signature(signature : String, prefix : String, opening : Int32, parts : Array(String), closing : Int32) : String
+        AwesomePrint.layout(inspector) do |layout|
+          layout.group do
+            layout.text(colorize_method_signature(signature[0..opening], prefix))
+            layout.nest do
+              layout.breakable("")
+              parts.each_with_index do |part, index|
+                layout.text(AwesomePrint.highlight_fragment(part, inspector))
+                unless index == parts.size - 1
+                  layout.text(",")
+                  layout.breakable
+                end
+              end
+            end
+            layout.breakable("")
+            layout.text(AwesomePrint.highlight_fragment(signature[closing..], inspector))
+          end
+        end
+      end
+
+      # Only separate outer arguments; nested expressions and quoted literals stay intact.
+      private def method_arguments(signature : String, opening : Int32) : {Array(String), Int32}?
+        parts = [] of String
+        start = opening + 1
+        depth = 0
+        quote = nil.as(Char?)
+        escaped = false
+
+        (start...signature.size).each do |index|
+          char = signature[index]
+          if quote
+            if escaped
+              escaped = false
+            elsif char == '\\'
+              escaped = true
+            elsif char == quote
+              quote = nil
+            end
+            next
+          end
+
+          case char
+          when '"', '\'', '/'
+            quote = char
+          when '%', '#'
+            return nil
+          when '(', '[', '{'
+            depth += 1
+          when ')'
+            if depth == 0
+              part = signature[start...index].strip
+              parts << part unless part.empty?
+              return {parts, index}
+            end
+            depth -= 1
+          when ']', '}'
+            depth -= 1
+          when ','
+            if depth == 0
+              parts << signature[start...index].strip
+              start = index + 1
+            end
+          end
+        end
+        nil
       end
 
       private def colorize_method_signature(signature : String, prefix : String) : String
@@ -62,7 +136,7 @@ module AwesomePrint
 
         mapping_lines(entries) do |colored_key, index|
           indented do
-            "#{align(colored_key, width)}#{colorize(" = ", :hash)}#{render_field(index)}"
+            prefix_value("#{align(colored_key, width)}#{colorize(" = ", :hash)}") { render_field(index) }
           end
         end
       end

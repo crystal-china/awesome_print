@@ -64,6 +64,7 @@ Common options:
 
 - `indent_size: 4`
 - `multiline: true`
+- `width: 80`
 - `index: true`
 - `limit: nil`
 - `order: :natural | :sorted`
@@ -111,6 +112,15 @@ method indices. The methods in omitted groups are not inspected.
 With `index: false`, regular indices and omitted index ranges are both hidden; array
 omission lines display only `..`.
 
+`width` is the target line width for breakable layouts, including nesting and index or
+mapping prefixes. It defaults to 80. Use `width: nil` to disable automatic wrapping, or
+`multiline: false` for single-line layouts. Zero and negative widths raise `ArgumentError`.
+The width applies to formatted values, not the source-location header printed by `ap!`.
+
+Long method-like inspect signatures wrap between outer arguments. Nested type expressions
+and quoted defaults stay intact. Individual arguments and other indivisible text can exceed
+the target width. Existing collection layouts continue to follow `multiline`.
+
 ## Configuration
 
 Set global defaults with `AwesomePrint.configure`:
@@ -118,6 +128,7 @@ Set global defaults with `AwesomePrint.configure`:
 ```crystal
 AwesomePrint.configure do |settings|
   settings.indent_size = 4
+  settings.width = 80
   settings.limit = 20
   settings.object_id = false
   settings.max_path_length = 42
@@ -196,6 +207,51 @@ shard or its optional awesome_print adapter.
 
 Built-in collections have separate streaming paths in `Formatter#write`; overriding only
 `format` for those types does not replace their `ap!` output.
+
+### Width Layout
+
+Custom formatters can use `AwesomePrint.layout(inspector) { |layout| ... } : String` to
+choose line breaks without parsing or changing their source text. The built-in method
+signature formatter uses this same layout engine.
+
+```crystal
+require "awesome_print"
+
+inspector = AwesomePrint::Inspector.new(width: 24, indent_size: 2, colors_enabled: false)
+text = AwesomePrint.layout(inspector) do |layout|
+  layout.group do
+    layout.text("call(")
+    layout.nest do
+      layout.breakable("")
+      layout.text("first : Int32,")
+      layout.breakable
+      layout.text("second : String")
+    end
+    layout.breakable("")
+    layout.text(")")
+  end
+end
+```
+
+This produces:
+
+```text
+call(
+  first : Int32,
+  second : String
+)
+```
+
+`text` adds an indivisible string; ANSI color sequences do not count toward its width.
+Within a `group`, every `breakable(separator = " ")` emits its separator when the group
+fits, or a newline when it does not. Nested groups make their own fit decisions after an
+outer group breaks. `nest` increases continuation indentation by `indent_size.abs` by
+default, and restores it afterward.
+
+Pass the current inspector so layouts share width, indentation, and the column occupied by
+an enclosing index or mapping key. Continue to use `highlight_fragment` or `Colors.apply`
+to color text before adding it. The layout engine does not inspect objects or apply `limit`
+or `raw`; the surrounding formatter remains responsible for those options.
 
 ### Source Fragment Coloring
 

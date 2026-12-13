@@ -9,6 +9,7 @@ private def reset_awesome_print_settings
   AwesomePrint.configure do |settings|
     settings.indent_size = 4
     settings.multiline = true
+    settings.width = 80
     settings.index = true
     settings.limit = nil
     settings.raw = false

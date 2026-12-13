@@ -58,22 +58,23 @@ module AwesomePrint
       end
 
       private def formatted_entry(key_string : String, value, key_type : Symbol, width : Int32) : String
-        case inspector.hash_format
-        when .json?
-          if key_type.in?({:symbol, :string})
-            "#{align(key_string, width)}#{colorize(": ", :hash)}#{inspector.awesome(value)}"
-          else
-            "#{align(key_string, width)}#{colorize(" => ", :hash)}#{inspector.awesome(value)}"
-          end
-        when .rocket?
-          "#{align(key_string, width)}#{colorize(" => ", :hash)}#{inspector.awesome(value)}"
-        else
-          if key_type == :symbol
-            "#{align(key_string, width)} #{inspector.awesome(value)}"
-          else
-            "#{align(key_string, width)}#{colorize(" => ", :hash)}#{inspector.awesome(value)}"
-          end
-        end
+        prefix = case inspector.hash_format
+                 when .json?
+                   if key_type.in?({:symbol, :string})
+                     "#{align(key_string, width)}#{colorize(": ", :hash)}"
+                   else
+                     "#{align(key_string, width)}#{colorize(" => ", :hash)}"
+                   end
+                 when .rocket?
+                   "#{align(key_string, width)}#{colorize(" => ", :hash)}"
+                 else
+                   if key_type == :symbol
+                     "#{align(key_string, width)} "
+                   else
+                     "#{align(key_string, width)}#{colorize(" => ", :hash)}"
+                   end
+                 end
+        prefix_value(prefix) { inspector.awesome(value) }
       end
 
       private def key_type(key) : Symbol
@@ -88,6 +89,7 @@ module AwesomePrint
         @key_inspector ||= Inspector.new(
           indent_size: inspector.indent_size,
           multiline: false,
+          width: inspector.width,
           index: inspector.index,
           limit: inspector.limit,
           raw: inspector.raw,

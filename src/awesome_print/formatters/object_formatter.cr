@@ -34,7 +34,7 @@ module AwesomePrint
 
         mapping_lines(entries) do |colored_key, index, _recursive|
           indented do
-            "#{align(colored_key, width)}#{colorize(" = ", :hash)}#{render_field(index)}"
+            prefix_value("#{align(colored_key, width)}#{colorize(" = ", :hash)}") { render_field(index) }
           end
         end
       end

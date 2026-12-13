@@ -22,6 +22,7 @@ module AwesomePrint
     class Settings
       property indent_size : Int32 = 4
       property multiline : Bool = true
+      property width : Int32? = 80
       property index : Bool = true
       property limit : Int32? = nil
       property raw : Bool = false
@@ -39,6 +40,7 @@ module AwesomePrint
     getter indent_size : Int32
     getter current_indentation : Int32
     getter multiline : Bool
+    getter width : Int32?
     getter index : Bool
     getter limit : Int32?
     getter raw : Bool
@@ -63,12 +65,17 @@ module AwesomePrint
       @max_path_length : Int32? = 42,
       @order : Order = :natural,
       @hash_format : HashFormat = :symbol,
+      @width : Int32? = 80,
     )
       if (limit = @limit) && limit <= 0
         raise ArgumentError.new("Invalid limit: #{limit}. Expected a positive integer or nil.")
       end
+      if (width = @width) && width <= 0
+        raise ArgumentError.new("Invalid width: #{width}. Expected a positive integer or nil.")
+      end
 
       @current_indentation = 0
+      @current_column = nil.as(Int32?)
       @seen_object_ids = [] of UInt64
       @formatter = nil
     end
@@ -88,6 +95,7 @@ module AwesomePrint
       new(
         indent_size: {% if T.keys.includes?(:indent_size.id) %} options[:indent_size] {% else %} defaults.indent_size {% end %},
         multiline: {% if T.keys.includes?(:multiline.id) %} options[:multiline] {% else %} defaults.multiline {% end %},
+        width: {% if T.keys.includes?(:width.id) %} options[:width] {% else %} defaults.width {% end %},
         index: {% if T.keys.includes?(:index.id) %} options[:index] {% else %} defaults.index {% end %},
         limit: {% if T.keys.includes?(:limit.id) %} options[:limit] {% else %} defaults.limit {% end %},
         raw: {% if T.keys.includes?(:raw.id) %} options[:raw] {% else %} defaults.raw {% end %},
@@ -133,10 +141,26 @@ module AwesomePrint
     end
 
     def increase_indentation(&)
+      previous_column = @current_column
+      @current_column = nil
       @current_indentation += @indent_size.abs
       yield
     ensure
       @current_indentation -= @indent_size.abs
+      @current_column = previous_column
+    end
+
+    # Visible column before the next value, including any index or mapping key.
+    def current_column : Int32
+      @current_column || @current_indentation
+    end
+
+    def with_column(column : Int32, &)
+      previous_column = @current_column
+      @current_column = column
+      yield
+    ensure
+      @current_column = previous_column
     end
 
     def colorize? : Bool

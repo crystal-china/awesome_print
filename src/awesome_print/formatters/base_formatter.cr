@@ -145,8 +145,12 @@ module AwesomePrint
 
       private def formatted_indexed_item(item, index : Int32, width : Int32) : String
         indented do
-          indexed_collection_prefix(index, width) + inspector.awesome(item)
+          prefix_value(indexed_collection_prefix(index, width)) { inspector.awesome(item) }
         end
+      end
+
+      protected def prefix_value(prefix : String, &) : String
+        inspector.with_column(colorless_size(prefix)) { prefix + yield }
       end
 
       private def indexed_collection_omission(first : Int32, last : Int32, width : Int32) : String
