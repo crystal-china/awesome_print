@@ -80,6 +80,30 @@ objects show the omitted key or field range, such as `c: .. e:` or `@c .. @e`, w
 inspecting the omitted values. Single-line output uses `..`. With no limit, all entries
 are shown.
 
+The limit applies at each nesting level. For grouped method lists such as meta's
+`all_methods`, it limits both the owner groups and the methods in each visible group.
+With `limit: 3`, a truncated result looks like this:
+
+```text
+{
+     "Foo" => [
+    [0] def first(),
+    [1] .. [3],
+    [4] def last()
+  ],
+  "Baz" .. "Bar",
+  "Object" => [
+    [0] def object_first(),
+    [1] .. [3],
+    [4] def object_last()
+  ]
+}
+```
+
+The owner range follows insertion order, or sorted order with `order: :sorted`.
+Its endpoints name the first and last omitted groups. Array ranges identify omitted
+method indices. The methods in omitted groups are not inspected.
+
 ## Configuration
 
 Set global defaults with `AwesomePrint.configure`:
