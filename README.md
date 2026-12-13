@@ -10,7 +10,7 @@ Colorful pretty printing for Crystal.
 dependencies:
   awesome_print:
     github: crystal-china/awesome_print
-    version: ~> 0.3.0
+    version: ~> 0.4.0
 ```
 
 Then run:
