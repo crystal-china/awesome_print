@@ -197,6 +197,29 @@ shard or its optional awesome_print adapter.
 Built-in collections have separate streaming paths in `Formatter#write`; overriding only
 `format` for those types does not replace their `ap!` output.
 
+### Source Fragment Coloring
+
+Custom formatters can reuse the basic Crystal source coloring with
+`AwesomePrint.highlight_fragment(source : String, inspector : AwesomePrint::Inspector) : String`.
+The same helper is used by awesome_print's built-in method signature coloring.
+
+```crystal
+require "awesome_print"
+
+inspector = AwesomePrint::Inspector.new(colors_enabled: true)
+AwesomePrint.highlight_fragment("Hash(String, Array(Int32 | Nil))", inspector)
+AwesomePrint.highlight_fragment(%([:ready, "hello", false]), inspector)
+```
+
+Pass your formatter's current inspector to share its color setting. The helper only adds
+ANSI colors: it preserves the source text, whitespace, quotes, and escapes. When
+`inspector.colorize?` is false, it returns the original source.
+
+This is basic lexical coloring for type and default expressions, without parsing or
+evaluating Crystal code. It does not add indentation, apply `limit`, or interpret `raw`;
+those remain the caller's responsibility. For known keywords and names, use
+`AwesomePrint::Colors.apply(category, text, inspector.colorize?)` directly.
+
 ## Supported Types
 
 Custom formatters currently cover:

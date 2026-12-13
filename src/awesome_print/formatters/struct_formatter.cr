@@ -43,40 +43,7 @@ module AwesomePrint
 
           io << colorize(signature[prefix.size, index - prefix.size], :symbol)
 
-          # Recognize tokens independently of nesting; a symbol's colon is not a type annotation.
-          tail = signature[index..].gsub(/
-            (?<string>"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')
-            | (?<symbol>:"(?:\\.|[^"\\])*"|:[\p{L}_][\p{L}\p{N}_]*[!?=]?)
-            | (?<identifier>[\p{L}_][\p{L}\p{N}_]*(?:::[\p{L}_][\p{L}\p{N}_]*)*)
-            | (?<number>\d+(?:_\d+)*(?:\.\d+(?:_\d+)*)?(?:_[iuf]\d+)?)
-            | (?<punctuation>::|->|[()\[\]{},:|?*&=])
-          /x) do |token, match|
-            category = if match["string"]?
-                         :string
-                       elsif match["symbol"]?
-                         :symbol
-                       elsif match["number"]?
-                         :number
-                       elsif match["punctuation"]?
-                         :hash
-                       else
-                         case token
-                         when "forall" then :keyword
-                         when "true"   then :trueclass
-                         when "false"  then :falseclass
-                         when "nil"    then :nilclass
-                         else
-                           :class if token[0].uppercase?
-                         end
-                       end
-
-            if category
-              colorize(token, category)
-            else
-              token
-            end
-          end
-          io << tail
+          io << AwesomePrint.highlight_fragment(signature[index..], inspector)
         end
       end
 

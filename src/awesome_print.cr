@@ -2,6 +2,7 @@ require "set"
 
 require "./awesome_print/colors"
 require "./awesome_print/inspector"
+require "./awesome_print/highlight_fragment"
 require "./awesome_print/formatter"
 require "./awesome_print/formatters/base_formatter"
 require "./awesome_print/formatters/array_formatter"
