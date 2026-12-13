@@ -49,6 +49,12 @@ describe AwesomePrint::Formatters::BaseFormatter do
     result.should eq(["a", "b", "[2] .. [4]", "f", "g"])
   end
 
+  it "hides indices in condensed array markers when index is disabled" do
+    formatter = TestFormatter.new(AwesomePrint::Inspector.new(limit: 3, index: false))
+
+    formatter.expose_limited(%w[a b c d e], 1).should eq(["a", "..", "e"])
+  end
+
   it "limits long hashes using a condensed middle marker" do
     formatter = TestFormatter.new(AwesomePrint::Inspector.new(limit: 5))
 

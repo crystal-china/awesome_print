@@ -47,7 +47,7 @@ module AwesomePrint
         temp[head] = if is_hash
                        "#{indent}#{data[head].strip} .. #{data[data.size - tail - 1].strip}"
                      else
-                       "#{indent}[#{head.to_s.rjust(width)}] .. [#{data.size - tail - 1}]"
+                       "#{indent}#{indexed_collection_omission(head, data.size - tail - 1, width)}"
                      end
 
         temp
@@ -80,7 +80,7 @@ module AwesomePrint
           end
 
           io << indented do
-            "#{indent}[#{head.to_s.rjust(width)}] .. [#{items.size - tail - 1}]"
+            "#{indent}#{indexed_collection_omission(head, items.size - tail - 1, width)}"
           end
 
           if tail.positive?
@@ -113,7 +113,7 @@ module AwesomePrint
           end
 
           data << indented do
-            "#{indent}[#{head.to_s.rjust(width)}] .. [#{items.size - tail - 1}]"
+            "#{indent}#{indexed_collection_omission(head, items.size - tail - 1, width)}"
           end
 
           tail.times do |offset|
@@ -180,6 +180,12 @@ module AwesomePrint
         indented do
           indexed_collection_prefix(index, width) + inspector.awesome(item)
         end
+      end
+
+      private def indexed_collection_omission(first : Int32, last : Int32, width : Int32) : String
+        return ".." unless inspector.index
+
+        "[#{first.to_s.rjust(width)}] .. [#{last}]"
       end
 
       private def limited_partition(size : Int32) : {Int32, Int32}?

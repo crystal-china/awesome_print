@@ -75,6 +75,10 @@ Common options:
 - `object_id: true`
 - `max_path_length: 42`
 
+`limit` accepts a positive integer or `nil`. Zero and negative values raise `ArgumentError`
+when an inspector is created, including through `AwesomePrint.format`, `ap!`, or configured
+defaults.
+
 When `limit` is set, only retained values are formatted. Multiline mappings and expanded
 objects show the omitted key or field range, such as `c: .. e:` or `@c .. @e`, without
 inspecting the omitted values. Single-line output uses `..`. With no limit, all entries
@@ -103,6 +107,9 @@ With `limit: 3`, a truncated result looks like this:
 The owner range follows insertion order, or sorted order with `order: :sorted`.
 Its endpoints name the first and last omitted groups. Array ranges identify omitted
 method indices. The methods in omitted groups are not inspected.
+
+With `index: false`, regular indices and omitted index ranges are both hidden; array
+omission lines display only `..`.
 
 ## Configuration
 

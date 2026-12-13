@@ -62,8 +62,12 @@ module AwesomePrint
       @object_id : Bool = true,
       @max_path_length : Int32? = 42,
       @order : Order = :natural,
-      @hash_format : HashFormat = :symbol
+      @hash_format : HashFormat = :symbol,
     )
+      if (limit = @limit) && limit <= 0
+        raise ArgumentError.new("Invalid limit: #{limit}. Expected a positive integer or nil.")
+      end
+
       @current_indentation = 0
       @seen_object_ids = [] of UInt64
       @formatter = nil
@@ -88,10 +92,10 @@ module AwesomePrint
         limit: {% if T.keys.includes?(:limit.id) %} options[:limit] {% else %} defaults.limit {% end %},
         raw: {% if T.keys.includes?(:raw.id) %} options[:raw] {% else %} defaults.raw {% end %},
         colors_enabled: {% if T.keys.includes?(:colors_enabled.id) %}
-                          options[:colors_enabled]
-                        {% else %}
-                          configured_colors.nil? ? default_colors_enabled : configured_colors.not_nil!
-                        {% end %},
+          options[:colors_enabled]
+        {% else %}
+          configured_colors.nil? ? default_colors_enabled : configured_colors.not_nil!
+        {% end %},
         show_backtrace: {% if T.keys.includes?(:show_backtrace.id) %} options[:show_backtrace] {% else %} defaults.show_backtrace {% end %},
         backtrace_limit: {% if T.keys.includes?(:backtrace_limit.id) %} options[:backtrace_limit] {% else %} defaults.backtrace_limit {% end %},
         object_id: {% if T.keys.includes?(:object_id.id) %} options[:object_id] {% else %} defaults.object_id {% end %},

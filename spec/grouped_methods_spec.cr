@@ -63,6 +63,26 @@ describe "Grouped method output" do
     output.should eq("{\n  \"Foo\" .. \"Object\"\n}")
   end
 
+  it "hides method indices in omission lines when index is disabled" do
+    output = AwesomePrint.format(grouped_methods_for_awesome_print, limit: 3, indent_size: 2, index: false)
+
+    output.should eq <<-TEXT
+{
+     "Foo" => [
+    def first(),
+    ..,
+    def last()
+  ],
+  "Baz" .. "Bar",
+  "Object" => [
+    def object_first(),
+    ..,
+    def object_last()
+  ]
+}
+TEXT
+  end
+
   it "keeps both levels of single line truncation compact" do
     output = AwesomePrint.format(grouped_methods_for_awesome_print, limit: 3, multiline: false)
 
