@@ -9,8 +9,8 @@ Colorful pretty printing for Crystal.
 ```yaml
 dependencies:
   awesome_print:
-    github: zw963/awesome_print
-    version: ~> 0.1.0
+    github: crystal-china/awesome_print
+    version: ~> 0.3.0
 ```
 
 Then run:
