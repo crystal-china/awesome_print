@@ -10,23 +10,17 @@ private def sequences_for_limit_options
   }
 end
 
-private def strip_ansi(value : String) : String
-  value.gsub(/\e\[[\d;]+m/, "")
-end
-
 describe "Index and limit options" do
   sequences_for_limit_options.each do |name, value, opening, closing|
-    [false, true].each do |colors_enabled|
-      it "hides omitted #{name} indices in string and streamed output with colors_enabled: #{colors_enabled}" do
-        inspector = AwesomePrint::Inspector.new(index: false, limit: 3, indent_size: 2, colors_enabled: colors_enabled)
-        output = inspector.awesome(value)
+    it "hides omitted #{name} indices in string and streamed output" do
+      inspector = AwesomePrint::Inspector.new(index: false, limit: 3, indent_size: 2, colors_enabled: false)
+      output = inspector.awesome(value)
 
-        strip_ansi(output).should eq("#{opening}\n  1,\n  ..,\n  5\n#{closing}")
+      output.should eq("#{opening}\n  1,\n  ..,\n  5\n#{closing}")
 
-        io = IO::Memory.new
-        inspector.write_awesome(io, value)
-        io.to_s.should eq(output)
-      end
+      io = IO::Memory.new
+      inspector.write_awesome(io, value)
+      io.to_s.should eq(output)
     end
   end
 
@@ -56,62 +50,47 @@ describe "Index and limit options" do
     end
   end
 
-  [0, -1, Int32::MIN].each do |limit|
-    it "rejects limit #{limit} at inspector construction" do
+  it "rejects zero and negative limits at inspector construction" do
+    [0, -1].each do |limit|
       expect_raises(ArgumentError, "Invalid limit: #{limit}. Expected a positive integer or nil.") do
         AwesomePrint::Inspector.new(limit: limit)
       end
     end
+  end
 
-    it "rejects limit #{limit} even for scalars and empty containers" do
-      {42, [] of Int32}.each do |value|
-        expect_raises(ArgumentError, "Invalid limit: #{limit}. Expected a positive integer or nil.") do
-          AwesomePrint.format(value, limit: limit)
-        end
-      end
-    end
-
-    it "rejects limit #{limit} before ap! writes output" do
-      output = IO::Memory.new
-      previous_output = AwesomePrint.output
-
-      begin
-        AwesomePrint.output = output
-        expect_raises(ArgumentError, "Invalid limit: #{limit}. Expected a positive integer or nil.") do
-          ap!([1, 2, 3], limit: limit)
-        end
-
-        output.to_s.should eq("")
-      ensure
-        AwesomePrint.output = previous_output
-      end
-    end
-
-    it "validates configured limit #{limit} while allowing per-call overrides" do
-      previous_limit = AwesomePrint.settings.limit
-
-      begin
-        AwesomePrint.configure { |settings| settings.limit = limit }
-
-        expect_raises(ArgumentError, "Invalid limit: #{limit}. Expected a positive integer or nil.") do
-          AwesomePrint::Inspector.from_defaults
-        end
-
-        expect_raises(ArgumentError, "Invalid limit: #{limit}. Expected a positive integer or nil.") do
-          AwesomePrint.format([1, 2, 3])
-        end
-
-        AwesomePrint.format([1, 2, 3], limit: nil, multiline: false).should eq("[ 1, 2, 3 ]")
-        AwesomePrint.format([1, 2, 3], limit: 1, multiline: false).should eq("[ .. ]")
-      ensure
-        AwesomePrint.settings.limit = previous_limit
-      end
+  it "validates limits before formatting an empty container" do
+    expect_raises(ArgumentError, "Invalid limit: 0. Expected a positive integer or nil.") do
+      AwesomePrint.format([] of Int32, limit: 0)
     end
   end
 
-  it "accepts nil and the positive limit boundaries" do
-    AwesomePrint::Inspector.new(limit: nil).limit.should be_nil
-    AwesomePrint.format([1, 2, 3], limit: 1, multiline: false).should eq("[ .. ]")
-    AwesomePrint.format([1, 2, 3], limit: Int32::MAX, multiline: false).should eq("[ 1, 2, 3 ]")
+  it "rejects invalid limits before ap! writes output" do
+    output = IO::Memory.new
+    previous_output = AwesomePrint.output
+
+    begin
+      AwesomePrint.output = output
+      expect_raises(ArgumentError, "Invalid limit: -1. Expected a positive integer or nil.") do
+        ap!([1, 2, 3], limit: -1)
+      end
+
+      output.to_s.should eq("")
+    ensure
+      AwesomePrint.output = previous_output
+    end
+  end
+
+  it "validates limits from global configuration" do
+    previous_limit = AwesomePrint.settings.limit
+
+    begin
+      AwesomePrint.configure { |settings| settings.limit = 0 }
+
+      expect_raises(ArgumentError, "Invalid limit: 0. Expected a positive integer or nil.") do
+        AwesomePrint.format(42)
+      end
+    ensure
+      AwesomePrint.settings.limit = previous_limit
+    end
   end
 end

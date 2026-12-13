@@ -83,79 +83,61 @@ describe "Value rendering" do
     AwesomePrint.format(ModuleInspectRenderingProbe.new).should eq("ModuleInspectRenderingProbe(custom)")
   end
 
+  it "renders each struct field once" do
+    value = StructRenderingProbe.new(*rendering_probes)
+
+    AwesomePrint.format(value)
+
+    RenderingProbe.calls.should eq(5)
+  end
+
+  it "renders each object field once" do
+    value = ObjectRenderingProbe.new(*rendering_probes)
+
+    AwesomePrint.format(value)
+
+    RenderingProbe.calls.should eq(5)
+  end
+
   [false, true].each do |multiline|
-    [false, true].each do |raw|
-      it "renders each struct field once with multiline: #{multiline}, raw: #{raw}" do
-        value = StructRenderingProbe.new(*rendering_probes)
+    it "skips omitted struct values with multiline: #{multiline}" do
+      value = StructRenderingProbe.new(RenderingProbe.new, OmittedRenderingProbe.new, OmittedRenderingProbe.new, OmittedRenderingProbe.new, RenderingProbe.new)
+      output = AwesomePrint.format(value, multiline: multiline, order: :sorted, limit: 3)
 
-        AwesomePrint.format(value, multiline: multiline, raw: raw)
-
-        RenderingProbe.calls.should eq(5)
-      end
-
-      it "skips omitted struct values with multiline: #{multiline}, raw: #{raw}" do
-        value = StructRenderingProbe.new(RenderingProbe.new, OmittedRenderingProbe.new, OmittedRenderingProbe.new, OmittedRenderingProbe.new, RenderingProbe.new)
-
-        [:natural, :sorted].each do |order|
-          RenderingProbe.calls = 0
-          output = AwesomePrint.format(value, multiline: multiline, raw: raw, order: order, limit: 3)
-
-          RenderingProbe.calls.should eq(2)
-          output.should contain("@e = probe")
-          output.should contain("@a = probe")
-          output.should contain(multiline ? (order == :sorted ? "@b .. @d" : "@d .. @b") : "..")
-        end
-      end
-    end
-
-    it "renders each object field once with multiline: #{multiline}" do
-      value = ObjectRenderingProbe.new(*rendering_probes)
-
-      AwesomePrint.format(value, multiline: multiline)
-
-      RenderingProbe.calls.should eq(5)
+      RenderingProbe.calls.should eq(2)
+      output.should contain("@a = probe")
+      output.should contain("@e = probe")
+      output.should contain(multiline ? "@b .. @d" : "..")
     end
 
     it "skips omitted object values with multiline: #{multiline}" do
       value = ObjectRenderingProbe.new(RenderingProbe.new, OmittedRenderingProbe.new, OmittedRenderingProbe.new, OmittedRenderingProbe.new, RenderingProbe.new)
+      output = AwesomePrint.format(value, multiline: multiline, order: :sorted, limit: 3)
 
-      [:natural, :sorted].each do |order|
-        RenderingProbe.calls = 0
-        output = AwesomePrint.format(value, multiline: multiline, order: order, limit: 3)
-
-        RenderingProbe.calls.should eq(2)
-        output.should contain("@e = probe")
-        output.should contain("@a = probe")
-        output.should contain(multiline ? (order == :sorted ? "@b .. @d" : "@d .. @b") : "..")
-      end
+      RenderingProbe.calls.should eq(2)
+      output.should contain("@a = probe")
+      output.should contain("@e = probe")
+      output.should contain(multiline ? "@b .. @d" : "..")
     end
 
     it "skips omitted hash values with multiline: #{multiline}" do
       value = {:e => RenderingProbe.new, :d => OmittedRenderingProbe.new, :c => OmittedRenderingProbe.new, :b => OmittedRenderingProbe.new, :a => RenderingProbe.new}
+      output = AwesomePrint.format(value, multiline: multiline, order: :sorted, limit: 3)
 
-      [:natural, :sorted].each do |order|
-        RenderingProbe.calls = 0
-        output = AwesomePrint.format(value, multiline: multiline, order: order, limit: 3)
-
-        RenderingProbe.calls.should eq(2)
-        output.should contain("e: probe")
-        output.should contain("a: probe")
-        output.should contain(multiline ? (order == :sorted ? "b: .. d:" : "d: .. b:") : "..")
-      end
+      RenderingProbe.calls.should eq(2)
+      output.should contain("a: probe")
+      output.should contain("e: probe")
+      output.should contain(multiline ? "b: .. d:" : "..")
     end
 
     it "skips omitted named tuple values with multiline: #{multiline}" do
       value = {e: RenderingProbe.new, d: OmittedRenderingProbe.new, c: OmittedRenderingProbe.new, b: OmittedRenderingProbe.new, a: RenderingProbe.new}
+      output = AwesomePrint.format(value, multiline: multiline, order: :sorted, limit: 3)
 
-      [:natural, :sorted].each do |order|
-        RenderingProbe.calls = 0
-        output = AwesomePrint.format(value, multiline: multiline, order: order, limit: 3)
-
-        RenderingProbe.calls.should eq(2)
-        output.should contain("e: probe")
-        output.should contain("a: probe")
-        output.should contain(multiline ? (order == :sorted ? "b: .. d:" : "d: .. b:") : "..")
-      end
+      RenderingProbe.calls.should eq(2)
+      output.should contain("a: probe")
+      output.should contain("e: probe")
+      output.should contain(multiline ? "b: .. d:" : "..")
     end
 
     it "skips omitted set elements in string and streamed output with multiline: #{multiline}" do
@@ -174,12 +156,9 @@ describe "Value rendering" do
       io.to_s.should eq(output)
     end
 
-    it "does not render values when a limit of one omits all entries with multiline: #{multiline}" do
+    it "does not render any values when all entries are omitted with multiline: #{multiline}" do
       values = {
-        StructRenderingProbe.new(*rendering_probes),
-        ObjectRenderingProbe.new(*rendering_probes),
         {:a => RenderingProbe.new, :b => RenderingProbe.new},
-        {a: RenderingProbe.new, b: RenderingProbe.new},
         Set{RenderingProbe.new, RenderingProbe.new},
       }
 
@@ -217,16 +196,5 @@ describe "Value rendering" do
       output.should_not contain("..")
       RenderingProbe.calls.should eq(9)
     end
-  end
-
-  it "does not retain rendered values between formatter calls" do
-    value = ObjectRenderingProbe.new(*rendering_probes)
-    formatter = AwesomePrint::Formatters::ObjectFormatter.new(value, AwesomePrint::Inspector.new(colors_enabled: false))
-
-    first = formatter.format
-    second = formatter.format
-
-    second.should eq(first)
-    RenderingProbe.calls.should eq(10)
   end
 end

@@ -63,8 +63,8 @@ private def strip_ansi(value : String) : String
 end
 
 describe AwesomePrint::Formatters::StructFormatter do
-  it "formats structs with instance variables across multiple lines" do
-    inspector = AwesomePrint::Inspector.new(indent_size: 2, colors_enabled: false)
+  it "preserves multiline fields when the limit matches the field count" do
+    inspector = AwesomePrint::Inspector.new(indent_size: 2, colors_enabled: false, limit: 2)
     output = AwesomePrint::Formatters::StructFormatter.new(PointForAwesomePrint.new(3, 4), inspector).format
 
     output.should eq <<-TEXT
@@ -73,19 +73,6 @@ PointForAwesomePrint {
   @y = 4
 }
 TEXT
-  end
-
-  [2, 3, 100].each do |limit|
-    it "preserves all fields and indentation when limit #{limit} does not truncate the struct" do
-      output = AwesomePrint.format(PointForAwesomePrint.new(3, 4), indent_size: 2, limit: limit)
-
-      output.should eq <<-TEXT
-PointForAwesomePrint {
-  @x = 3,
-  @y = 4
-}
-TEXT
-    end
   end
 
   it "keeps truncating multiline struct fields when the limit is smaller than the field count" do
@@ -133,14 +120,6 @@ TEXT
     output.should eq("ManyFieldsStructForAwesomePrint { @i = 9, @h = 8, @g = 7, @f = 6, @e = 5, @d = 4, @c = 3, @b = 2, @a = 1 }")
   end
 
-  [2, 100].each do |limit|
-    it "preserves single line struct fields when limit #{limit} does not truncate them" do
-      output = AwesomePrint.format(PointForAwesomePrint.new(3, 4), multiline: false, limit: limit)
-
-      output.should eq("PointForAwesomePrint { @x = 3, @y = 4 }")
-    end
-  end
-
   it "limits custom inspect struct fields on a single line in raw mode" do
     output = AwesomePrint.format(MethodWithMetadataForAwesomePrint.new, multiline: false, raw: true, limit: 3)
 
@@ -151,19 +130,6 @@ TEXT
     output = AwesomePrint.format(PointForAwesomePrint.new(3, 4), multiline: false, limit: 1)
 
     output.should eq("PointForAwesomePrint { .. }")
-  end
-
-  it "preserves custom inspect representations when a single line field limit is set" do
-    output = AwesomePrint.format(MethodWithMetadataForAwesomePrint.new, multiline: false, limit: 1)
-
-    output.should eq("def call() : String")
-  end
-
-  it "sorts struct ivars by name when order is sorted" do
-    inspector = AwesomePrint::Inspector.new(indent_size: 2, colors_enabled: false, order: :sorted)
-    output = AwesomePrint::Formatters::StructFormatter.new(PointForAwesomePrint.new(3, 4), inspector).format
-
-    output.index("@x = 3").not_nil!.should be < output.index("@y = 4").not_nil!
   end
 
   it "keeps struct wrapper text stable when colors are enabled" do

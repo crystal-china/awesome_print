@@ -14,6 +14,15 @@ private struct StructKeyForAwesomePrint
   end
 end
 
+private struct GroupedMethodForAwesomePrint
+  def initialize(@name : String)
+  end
+
+  def inspect(io : IO)
+    io << "def " << @name << "()"
+  end
+end
+
 describe AwesomePrint::Formatters::HashFormatter do
   it "formats symbol-keyed hashes across multiple lines" do
     inspector = AwesomePrint::Inspector.new(indent_size: 2, colors_enabled: false)
@@ -130,6 +139,33 @@ TEXT
   "c" .. "e",
   "f" => 6,
   "g" => 7
+}
+TEXT
+  end
+
+  it "keeps omitted method groups on their own line" do
+    groups = {
+      "Foo"    => ["first", "second", "third", "fourth", "last"].map { |name| GroupedMethodForAwesomePrint.new(name) },
+      "Baz"    => [GroupedMethodForAwesomePrint.new("baz")],
+      "Bar"    => [GroupedMethodForAwesomePrint.new("bar")],
+      "Object" => ["object_first", "object_second", "object_third", "object_fourth", "object_last"].map { |name| GroupedMethodForAwesomePrint.new(name) },
+    }
+
+    output = AwesomePrint.format(groups, limit: 3, indent_size: 2)
+
+    output.should eq <<-TEXT
+{
+     "Foo" => [
+    [0] def first(),
+    [1] .. [3],
+    [4] def last()
+  ],
+  "Baz" .. "Bar",
+  "Object" => [
+    [0] def object_first(),
+    [1] .. [3],
+    [4] def object_last()
+  ]
 }
 TEXT
   end

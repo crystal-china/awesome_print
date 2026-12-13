@@ -59,9 +59,10 @@ describe "AwesomePrint.configure" do
       AwesomePrint.configure do |settings|
         settings.multiline = false
         settings.order = :sorted
+        settings.limit = 1
       end
 
-      output = AwesomePrint.format({"z" => 1, "a" => 2}, multiline: true, order: :natural)
+      output = AwesomePrint.format({"z" => 1, "a" => 2}, multiline: true, order: :natural, limit: nil)
 
       output.should eq <<-TEXT
 {
