@@ -1,6 +1,5 @@
 require "set"
 
-require "./version"
 require "./awesome_print/colors"
 require "./awesome_print/inspector"
 require "./awesome_print/formatter"
@@ -26,3 +25,4 @@ require "./awesome_print/formatters/struct_formatter"
 require "./awesome_print/formatters/object_formatter"
 require "./awesome_print/printer"
 require "./awesome_print/core_ext/kernel"
+require "./awesome_print/version"
