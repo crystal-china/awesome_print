@@ -120,6 +120,20 @@ TEXT
     end
   end
 
+  it "shows only an ellipsis when the maximum header path length is one" do
+    io = IO::Memory.new
+    previous_output = AwesomePrint.output
+
+    begin
+      AwesomePrint.output = io
+      ap!(1, file: "example.cr", line: 12, max_path_length: 1, colors_enabled: false)
+
+      io.to_s.should eq("…:12  1  (Int32)\n1\n")
+    ensure
+      AwesomePrint.output = previous_output
+    end
+  end
+
   it "keeps short ap! header paths unchanged" do
     io = IO::Memory.new
     AwesomePrint.output = io

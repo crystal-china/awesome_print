@@ -49,6 +49,7 @@ module AwesomePrint
     max = inspector.max_path_length
     return path unless max
     return path if max <= 0 || path.size <= max
+    return "…" if max == 1
 
     "…#{path[-(max - 1)..]}"
   end
