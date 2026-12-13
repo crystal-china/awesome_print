@@ -13,10 +13,6 @@ private class TestFormatter < AwesomePrint::Formatters::BaseFormatter
     align(value, width)
   end
 
-  def expose_limited(data : Array(String), width : Int32, is_hash : Bool = false) : Array(String)
-    limited(data, width, is_hash)
-  end
-
   def expose_colorless(value : String) : String
     colorless(value)
   end
@@ -39,28 +35,6 @@ describe AwesomePrint::Formatters::BaseFormatter do
     end
 
     formatter.indentation.should eq(0)
-  end
-
-  it "limits long arrays using head and tail slices" do
-    formatter = TestFormatter.new(AwesomePrint::Inspector.new(limit: 5))
-
-    result = formatter.expose_limited(%w[a b c d e f g], 1)
-
-    result.should eq(["a", "b", "[2] .. [4]", "f", "g"])
-  end
-
-  it "hides indices in condensed array markers when index is disabled" do
-    formatter = TestFormatter.new(AwesomePrint::Inspector.new(limit: 3, index: false))
-
-    formatter.expose_limited(%w[a b c d e], 1).should eq(["a", "..", "e"])
-  end
-
-  it "limits long hashes using a condensed middle marker" do
-    formatter = TestFormatter.new(AwesomePrint::Inspector.new(limit: 5))
-
-    result = formatter.expose_limited(["a: 1", "b: 2", "c: 3", "d: 4", "e: 5", "f: 6", "g: 7"], 1, true)
-
-    result.should eq(["a: 1", "b: 2", "c: 3 .. e: 5", "f: 6", "g: 7"])
   end
 
   it "strips ansi color codes for width calculations" do

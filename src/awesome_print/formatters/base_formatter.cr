@@ -1,8 +1,7 @@
 module AwesomePrint
   module Formatters
     abstract class BaseFormatter
-      DEFAULT_LIMIT_SIZE = 7
-      INDENT_CACHE       = (0..100).map { |i| " " * i }
+      INDENT_CACHE = (0..100).map { |i| " " * i }
 
       getter inspector : Inspector
 
@@ -27,38 +26,6 @@ module AwesomePrint
 
       def outdent : String
         indent((indentation - inspector.indent_size.abs).clamp(0, Int32::MAX))
-      end
-
-      def should_be_limited? : Bool
-        !inspector.limit.nil?
-      end
-
-      def get_limit_size : Int32
-        inspector.limit || DEFAULT_LIMIT_SIZE
-      end
-
-      def limited(data : Array(String), width : Int32, is_hash : Bool = false) : Array(String)
-        limit = get_limit_size
-        return data if data.size <= limit
-
-        head, tail = limited_partition_counts(limit)
-        temp = data[0, head] + [String.new] + data[-tail, tail]
-
-        temp[head] = if is_hash
-                       "#{indent}#{data[head].strip} .. #{data[data.size - tail - 1].strip}"
-                     else
-                       "#{indent}#{indexed_collection_omission(head, data.size - tail - 1, width)}"
-                     end
-
-        temp
-      end
-
-      def limited_inline_values(data : Array(String)) : Array(String)
-        limit = get_limit_size
-        return data if data.size <= limit
-
-        head, tail = limited_partition_counts(limit)
-        data[0, head] + [".."] + data[-tail, tail]
       end
 
       def multiline_indexed_collection(items, opening_token : String, closing_token : String) : String
@@ -189,10 +156,11 @@ module AwesomePrint
       end
 
       private def limited_partition(size : Int32) : {Int32, Int32}?
-        return unless should_be_limited?
-        return unless size > get_limit_size
+        limit = inspector.limit
+        return unless limit
+        return unless size > limit
 
-        limited_partition_counts(get_limit_size)
+        limited_partition_counts(limit)
       end
 
       private def limited_partition_counts(limit : Int32) : {Int32, Int32}
@@ -241,20 +209,6 @@ module AwesomePrint
         else
           "#{colorize("{", :array)} #{lines.join(", ")} #{colorize("}", :array)}"
         end
-      end
-
-      def singleline_braced_collection(data : Array(String)) : String
-        "#{colorize("{", :array)} #{limited_inline_values(data).join(", ")} #{colorize("}", :array)}"
-      end
-
-      def multiline_braced_mapping(data : Array(String), width : Int32) : String
-        if should_be_limited? && data.size > get_limit_size
-          data = limited(data, width, true)
-          separator_index = get_limit_size // 2
-          data[separator_index] = "#{indent(inspector.indent_size)}#{data[separator_index]}"
-        end
-
-        "#{colorize("{", :array)}\n#{data.join(",\n")}\n#{indent}#{colorize("}", :array)}"
       end
 
       def align(value : String, width : Int32) : String
