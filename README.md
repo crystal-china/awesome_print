@@ -149,6 +149,54 @@ ap!(error, backtrace_limit: 5)
 Objects that implement `to_h` and return a `Hash` or `NamedTuple` are formatted as mappings by
 default. Use `raw: true` to inspect their instance variables instead.
 
+## Custom Formatters
+
+The supported extension convention for application and shard types is a typed overload of
+`AwesomePrint::Formatter#format(value : YourType) : String`. Load the extension after
+`require "awesome_print"`. Return the formatted text without writing to an IO. For custom
+structs and classes, the overload is used by both `AwesomePrint.format` and `ap!`, including
+when values are nested in collections.
+
+```crystal
+require "awesome_print"
+
+struct DisplayValue(T)
+  getter value : T
+
+  def initialize(@value : T)
+  end
+end
+
+class AwesomePrint::Formatter
+  def format(value : DisplayValue) : String
+    if inspector.raw
+      AwesomePrint::Formatters::StructFormatter.new(value, inspector).format
+    else
+      inspector.awesome(value.value)
+    end
+  end
+end
+
+value = DisplayValue.new([1, 2, 3, 4, 5])
+AwesomePrint.format(value, multiline: false, limit: 3) # => "[ 1, .., 5 ]"
+AwesomePrint.format(DisplayValue.new(7), raw: true, multiline: false)
+# => "DisplayValue(Int32) { @value = 7 }"
+ap!(value, limit: 3)
+```
+
+Use the current `inspector` and `inspector.awesome(child)` for nested values so formatting
+shares the caller's options, indentation, and circular reference tracking. Custom multiline
+layouts can use `inspector.increase_indentation { ... }` to temporarily enter a deeper level.
+For custom colors, pass `inspector.colorize?` to `AwesomePrint::Colors.apply`.
+
+The overload must honor `inspector.raw` itself; it is not bypassed automatically. Delegate
+to `StructFormatter` for struct fields or `ObjectFormatter` for class instance variables,
+passing the same inspector as above. Keep integrations with another shard's types in that
+shard or its optional awesome_print adapter.
+
+Built-in collections have separate streaming paths in `Formatter#write`; overriding only
+`format` for those types does not replace their `ap!` output.
+
 ## Supported Types
 
 Custom formatters currently cover:
