@@ -25,22 +25,23 @@ module AwesomePrint
 
       private def colorize_inspect_representation(inspected : String) : String
         return inspected unless inspector.colorize?
-        return inspected unless inspected.starts_with?("def ")
+        return inspected unless match = /\A(?:(?:private|protected) )?(?:abstract )?def /.match(inspected)
 
-        colorize_method_signature(inspected)
+        colorize_method_signature(inspected, match[0])
       end
 
-      private def colorize_method_signature(signature : String) : String
+      private def colorize_method_signature(signature : String, prefix : String) : String
         String.build do |io|
-          io << colorize("def", :keyword)
-          io << ' '
+          prefix.split.each do |keyword|
+            io << colorize(keyword, :keyword) << ' '
+          end
 
-          index = 4
+          index = prefix.size
           while index < signature.size && signature[index] != '('
             index += 1
           end
 
-          io << colorize(signature[4, index - 4], :symbol)
+          io << colorize(signature[prefix.size, index - prefix.size], :symbol)
 
           colon_context = false
           while index < signature.size

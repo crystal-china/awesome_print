@@ -52,6 +52,15 @@ private struct RichMethodLikeForAwesomePrint
   end
 end
 
+private struct PrefixedMethodForAwesomePrint
+  def initialize(@prefix : String)
+  end
+
+  def inspect(io : IO)
+    io << @prefix << "def call(value : Int32) : String"
+  end
+end
+
 private struct CustomInspectForAwesomePrint
   def inspect(io : IO)
     io << "custom domain value"
@@ -160,6 +169,22 @@ TEXT
     output.should contain(AwesomePrint::Colors.symbol("pretty_inspect"))
     output.should contain(AwesomePrint::Colors.string(%("\\n")))
     output.should contain(AwesomePrint::Colors.class("String"))
+  end
+
+  it "colors visibility and abstract prefixes without changing signature text" do
+    {"private ", "protected ", "abstract ", "private abstract ", "protected abstract "}.each do |prefix|
+      value = PrefixedMethodForAwesomePrint.new(prefix)
+      output = AwesomePrint.format(value, colors_enabled: true)
+
+      prefix.split.each do |keyword|
+        output.should contain(AwesomePrint::Colors.keyword(keyword))
+      end
+      output.should contain(AwesomePrint::Colors.keyword("def"))
+      output.should contain(AwesomePrint::Colors.symbol("call"))
+      output.should contain(AwesomePrint::Colors.class("Int32"))
+      strip_ansi(output).should eq(value.inspect)
+      AwesomePrint.format(value, colors_enabled: false).should eq(value.inspect)
+    end
   end
 
   it "leaves non-method custom inspect representations unchanged" do
