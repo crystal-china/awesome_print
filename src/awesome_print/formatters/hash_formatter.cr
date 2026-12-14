@@ -56,7 +56,7 @@ module AwesomePrint
         when String
           colorize(key.inspect, :string)
         else
-          key_inspector.awesome(key)
+          inspector.with_multiline(false) { inspector.awesome(key) }
         end
       end
 
@@ -86,23 +86,6 @@ module AwesomePrint
         when String then :string
         else             :other
         end
-      end
-
-      private def key_inspector : Inspector
-        @key_inspector ||= Inspector.new(
-          indent_size: inspector.indent_size,
-          multiline: false,
-          width: inspector.width,
-          index: inspector.index,
-          limit: inspector.limit,
-          raw: inspector.raw,
-          colors_enabled: inspector.colors_enabled,
-          show_backtrace: inspector.show_backtrace,
-          backtrace_limit: inspector.backtrace_limit,
-          object_id: inspector.object_id,
-          order: inspector.order,
-          hash_format: inspector.hash_format
-        )
       end
     end
   end

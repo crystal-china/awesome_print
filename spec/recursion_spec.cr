@@ -7,6 +7,10 @@ private class RecursivePersonForAwesomePrint
   end
 end
 
+private class RecursiveKeyForAwesomePrint
+  property mapping : Hash(RecursiveKeyForAwesomePrint, Int32)?
+end
+
 private alias RecursiveArrayValueForAwesomePrint = String | Array(RecursiveArrayValueForAwesomePrint)
 private alias RecursiveHashValueForAwesomePrint = Int32 | Hash(Symbol, RecursiveHashValueForAwesomePrint)
 
@@ -68,6 +72,22 @@ describe AwesomePrint::Inspector do
     output = inspector.awesome(values)
     output.should contain("value: 1")
     output.should contain("self: {...}")
+    io = IO::Memory.new
+    inspector.write_awesome(io, values)
+    io.to_s.should eq(output)
+  end
+
+  it "shares circular reference tracking when formatting object keys" do
+    key = RecursiveKeyForAwesomePrint.new
+    values = {key => 1}
+    key.mapping = values
+    inspector = AwesomePrint::Inspector.new(colors_enabled: false, object_id: false)
+
+    output = inspector.awesome(values)
+    output.should contain("@mapping = {...}")
+    output.should start_with("{\n")
+    output.should end_with("\n}")
+    inspector.multiline.should be_true
     io = IO::Memory.new
     inspector.write_awesome(io, values)
     io.to_s.should eq(output)

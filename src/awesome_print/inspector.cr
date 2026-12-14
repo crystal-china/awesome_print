@@ -167,6 +167,17 @@ module AwesomePrint
       @colors_enabled
     end
 
+    # Temporarily selects multiline mode while preserving recursion tracking.
+    def with_multiline(multiline : Bool, &)
+      previous = @multiline
+      begin
+        @multiline = multiline
+        yield
+      ensure
+        @multiline = previous
+      end
+    end
+
     def awesome(object) : String
       case object
       when Reference
