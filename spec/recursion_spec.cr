@@ -8,6 +8,7 @@ private class RecursivePersonForAwesomePrint
 end
 
 private alias RecursiveArrayValueForAwesomePrint = String | Array(RecursiveArrayValueForAwesomePrint)
+private alias RecursiveHashValueForAwesomePrint = Int32 | Hash(Symbol, RecursiveHashValueForAwesomePrint)
 
 describe AwesomePrint::Inspector do
   it "replaces recursive object references with a placeholder" do
@@ -56,5 +57,19 @@ describe AwesomePrint::Inspector do
 
     output.should contain("[0] \"one\"")
     output.should contain("[1] [...]")
+  end
+
+  it "formats recursive hash value aliases in string and streamed output" do
+    values = {} of Symbol => RecursiveHashValueForAwesomePrint
+    values[:value] = 1
+    values[:self] = values
+    inspector = AwesomePrint::Inspector.new(colors_enabled: false, indent_size: 2)
+
+    output = inspector.awesome(values)
+    output.should contain("value: 1")
+    output.should contain("self: {...}")
+    io = IO::Memory.new
+    inspector.write_awesome(io, values)
+    io.to_s.should eq(output)
   end
 end

@@ -24,9 +24,10 @@ module AwesomePrint
       end
 
       private def printable_keys
-        entries = [] of {String, typeof(hash.first[1]), Symbol}
+        entries = [] of {String, typeof(hash.first_value), Symbol}
         hash.each do |key, value|
-          entries << {format_key(key), value, key_type(key)}
+          # Match recursive aliases to the tuple's inferred union type.
+          entries << {format_key(key), value.as(typeof(hash.first_value)), key_type(key)}
         end
 
         if inspector.order.sorted?
