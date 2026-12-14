@@ -27,7 +27,7 @@ module AwesomePrint
         if inspector.multiline
           write_multiline_indexed_collection(io, array, opening_token, closing_token)
         else
-          write_inline_collection(io, array, opening_token, closing_token)
+          write_inline_collection(io, array, opening_token, closing_token, spacing: inline_spacing)
         end
       end
 
@@ -44,7 +44,12 @@ module AwesomePrint
       end
 
       protected def singleline_collection : String
-        "#{opening_token} #{inline_values.join(", ")} #{closing_token}"
+        spacing = inline_spacing ? " " : ""
+        "#{opening_token}#{spacing}#{inline_values.join(", ")}#{spacing}#{closing_token}"
+      end
+
+      protected def inline_spacing : Bool
+        true
       end
 
       protected def inline_values : Array(String)

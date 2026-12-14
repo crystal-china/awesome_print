@@ -15,8 +15,8 @@ module AwesomePrint
         colored_label_wrapper("StaticArray")[0]
       end
 
-      protected def singleline_collection : String
-        "#{opening_token}#{inline_values.join(", ")}#{closing_token}"
+      protected def inline_spacing : Bool
+        false
       end
     end
   end
