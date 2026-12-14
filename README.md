@@ -39,7 +39,7 @@ value = ap!(user) # => returns user
 Multiple expressions are printed one by one and returned as a tuple:
 
 ```crystal
-id, name = ap!(user[:id], user[:name])
+rank, name = ap!(user[:rank], user[:name])
 ```
 
 To format without printing:
