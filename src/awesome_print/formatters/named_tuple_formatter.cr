@@ -11,7 +11,7 @@ module AwesomePrint
         return colorize("{}", :array) if named_tuple.empty?
 
         entries = printable_entries
-        width = entries.max_of { |entry| colorless_size(entry[0]) } + inspector.indent_size.abs
+        width = mapping_width(entries)
 
         lines = mapping_lines(entries) do |key_string, value|
           indented do

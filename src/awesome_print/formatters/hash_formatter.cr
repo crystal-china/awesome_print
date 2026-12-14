@@ -12,7 +12,7 @@ module AwesomePrint
         return colorize("{}", :array) if hash.empty?
 
         keys = printable_keys
-        width = left_width(keys)
+        width = mapping_width(keys)
 
         lines = mapping_lines(keys) do |key_string, value, key_type|
           indented do
@@ -35,11 +35,6 @@ module AwesomePrint
         else
           entries
         end
-      end
-
-      private def left_width(keys) : Int32
-        width = keys.max_of { |entry| colorless_size(entry[0]) }
-        width + inspector.indent_size.abs
       end
 
       private def format_key(key) : String

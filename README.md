@@ -86,7 +86,8 @@ defaults.
 When `limit` is set, only retained values are formatted. Multiline mappings and expanded
 objects show the omitted key or field range, such as `c: .. e:` or `@c .. @e`, without
 inspecting the omitted values. Single-line output uses `..`. With no limit, all entries
-are shown.
+are shown. Multiline alignment uses only retained keys or fields when calculating column
+widths.
 
 The limit applies at each nesting level. For grouped method lists such as meta's
 `all_methods`, it limits both the owner groups and the methods in each visible group.

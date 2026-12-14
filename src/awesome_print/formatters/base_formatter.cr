@@ -181,6 +181,17 @@ module AwesomePrint
         }
       end
 
+      protected def mapping_width(entries) : Int32
+        visible_entries = if partition = limited_partition(entries.size)
+                            head, tail = partition
+                            entries.first(head) + entries.last(tail)
+                          else
+                            entries
+                          end
+
+        (visible_entries.max_of? { |entry| colorless_size(entry[0]) } || 0) + inspector.indent_size.abs
+      end
+
       protected def mapping_lines(entries, &)
         lines = [] of String
 

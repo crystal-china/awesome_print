@@ -132,7 +132,7 @@ module AwesomePrint
 
       private def field_lines : Array(String)
         entries = field_entries
-        width = entries.max_of { |entry| colorless_size(entry[0]) } + inspector.indent_size.abs
+        width = mapping_width(entries)
 
         mapping_lines(entries) do |colored_key, index|
           indented do
