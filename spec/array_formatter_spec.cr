@@ -11,6 +11,29 @@ private class ExplosiveToH
 end
 
 describe AwesomePrint::Formatters::ArrayFormatter do
+  it "formats empty NoReturn arrays through format and ap!" do
+    values = [] of NoReturn
+    previous_output = AwesomePrint.output
+    begin
+      [false, true].each do |multiline|
+        AwesomePrint.format(values, multiline: multiline).should eq("[]")
+        output = IO::Memory.new
+        AwesomePrint.output = output
+        ap!(values, multiline: multiline, colors_enabled: false).should be(values)
+        output.to_s.should end_with("\n[]\n")
+      end
+    ensure
+      AwesomePrint.output = previous_output
+    end
+  end
+
+  it "preserves nonempty arrays in unions with empty NoReturn arrays" do
+    [false, true].each do |empty|
+      values = empty ? [] of NoReturn : [1]
+      AwesomePrint.format(values, multiline: false).should eq(empty ? "[]" : "[ 1 ]")
+    end
+  end
+
   it "formats arrays across multiple lines with indexes" do
     inspector = AwesomePrint::Inspector.new(indent_size: 2, colors_enabled: false)
     output = AwesomePrint::Formatters::ArrayFormatter.new([1, 2, 3], inspector).format

@@ -90,8 +90,9 @@ module AwesomePrint
 
           data
         else
+          # Explicitly type the result for empty NoReturn collections.
           items.map_with_index do |item, index|
-            formatted_indexed_item(item, index, width)
+            formatted_indexed_item(item, index, width).as(String)
           end.to_a
         end
       end
@@ -113,7 +114,7 @@ module AwesomePrint
 
           data
         else
-          items.map { |item| inspector.awesome(item) }.to_a
+          items.map { |item| inspector.awesome(item).as(String) }.to_a
         end
       end
 
