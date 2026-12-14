@@ -8,7 +8,7 @@ module AwesomePrint
       end
 
       def format : String
-        colorize({{ T.name.stringify }}, :class) + colorize("::", :hash) + colorize(enum_value.to_s, :symbol)
+        colorize(enum_value.class.to_s, :class) + colorize("::", :hash) + colorize(enum_value.to_s, :symbol)
       end
     end
   end
