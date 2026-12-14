@@ -8,19 +8,17 @@ module AwesomePrint
       end
 
       def format : String
-        source = regex.source
-        options = option_suffix
+        inspected = regex.inspect
+        return AwesomePrint.highlight_fragment(inspected, inspector) unless inspected.starts_with?('/')
+
+        body, _, options = inspected.rpartition('/')
 
         String.build do |io|
           io << colorize("/", :array)
-          io << colorize(source, :string)
+          io << colorize(body[1..], :string)
           io << colorize("/", :array)
           io << colorize(options, :symbol) unless options.empty?
         end
-      end
-
-      private def option_suffix : String
-        regex.inspect.byte_slice(regex.source.bytesize + 2..) || ""
       end
     end
   end
