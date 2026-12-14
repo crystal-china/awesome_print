@@ -41,4 +41,17 @@ describe AwesomePrint::Formatters::RangeFormatter do
     output.should contain(AwesomePrint::Colors.hash("..."))
     output.should contain(AwesomePrint::Colors.number("3"))
   end
+
+  it "formats open and unbounded ranges without nil endpoints" do
+    ranges = {
+      Range.new(1, nil), Range.new(nil, 3), Range.new(nil, nil),
+      Range.new(1, nil, true), Range.new(nil, 3, true), Range.new(nil, nil, true),
+    }
+
+    ranges.each do |value|
+      AwesomePrint.format(value).should eq(value.inspect)
+      colored = AwesomePrint.format(value, colors_enabled: true)
+      strip_ansi(colored).should eq(value.inspect)
+    end
+  end
 end

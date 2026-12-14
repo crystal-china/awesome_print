@@ -8,7 +8,13 @@ module AwesomePrint
       end
 
       def format : String
-        "#{inspector.awesome(range.begin)}#{colorize(operator, :hash)}#{inspector.awesome(range.end)}"
+        first = range.begin
+        last = range.end
+        String.build do |io|
+          io << inspector.awesome(first) unless first.nil?
+          io << colorize(operator, :hash)
+          io << inspector.awesome(last) unless last.nil?
+        end
       end
 
       private def operator : String
