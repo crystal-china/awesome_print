@@ -1,6 +1,6 @@
 module AwesomePrint
   module Formatters
-    class BytesFormatter < SliceFormatter(UInt8)
+    class BytesFormatter < SliceFormatter(Bytes)
       def initialize(bytes : Bytes, inspector : Inspector)
         super(bytes, inspector)
       end

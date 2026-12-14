@@ -1,10 +1,10 @@
 module AwesomePrint
   module Formatters
-    class StaticArrayFormatter(T, N) < ArrayFormatter(Array(T))
-      getter static_array : StaticArray(T, N)
+    class StaticArrayFormatter(S) < ArrayFormatter(S)
+      getter static_array : S
 
-      def initialize(@static_array : StaticArray(T, N), inspector : Inspector)
-        super(@static_array.to_a, inspector)
+      def initialize(@static_array : S, inspector : Inspector)
+        super(@static_array, inspector)
       end
 
       protected def empty_value : String

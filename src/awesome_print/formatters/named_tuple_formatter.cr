@@ -23,7 +23,10 @@ module AwesomePrint
       end
 
       private def printable_entries
-        entries = named_tuple.to_a
+        entries = [] of {Symbol, typeof(named_tuple.values.to_a.first)}
+        named_tuple.each do |key, value|
+          entries << {key, value}
+        end
         entries = entries.sort_by(&.[0].to_s) if inspector.order.sorted?
 
         entries.map do |key, value|

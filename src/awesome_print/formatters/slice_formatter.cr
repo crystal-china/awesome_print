@@ -1,9 +1,9 @@
 module AwesomePrint
   module Formatters
-    class SliceFormatter(T) < BaseFormatter
-      getter slice : Slice(T)
+    class SliceFormatter(S) < BaseFormatter
+      getter slice : S
 
-      def initialize(@slice : Slice(T), inspector : Inspector)
+      def initialize(@slice : S, inspector : Inspector)
         super(inspector)
       end
 

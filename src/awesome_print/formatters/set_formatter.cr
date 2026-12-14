@@ -1,9 +1,9 @@
 module AwesomePrint
   module Formatters
-    class SetFormatter(T) < BaseFormatter
-      getter set : Set(T)
+    class SetFormatter(S) < BaseFormatter
+      getter set : S
 
-      def initialize(@set : Set(T), inspector : Inspector)
+      def initialize(@set : S, inspector : Inspector)
         super(inspector)
       end
 

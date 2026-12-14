@@ -1,9 +1,9 @@
 module AwesomePrint
   module Formatters
-    class RangeFormatter(B, E) < BaseFormatter
-      getter range : Range(B, E)
+    class RangeFormatter(R) < BaseFormatter
+      getter range : R
 
-      def initialize(@range : Range(B, E), inspector : Inspector)
+      def initialize(@range : R, inspector : Inspector)
         super(inspector)
       end
 
