@@ -76,6 +76,9 @@ Common options:
 - `object_id: true`
 - `max_path_length: 42`
 
+Unknown option names raise `ArgumentError` when the inspector is created, before `ap!`
+writes output.
+
 `limit` accepts a positive integer or `nil`. Zero and negative values raise `ArgumentError`
 when an inspector is created, including through `AwesomePrint.format`, `ap!`, or configured
 defaults.

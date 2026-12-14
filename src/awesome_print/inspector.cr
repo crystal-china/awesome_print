@@ -89,6 +89,12 @@ module AwesomePrint
     end
 
     private def self.from_defaults(options : T, default_colors_enabled : Bool) : Inspector forall T
+      {% for key in T.keys %}
+        {% unless Settings.instance_vars.map(&.name).includes?(key.id) %}
+          raise ArgumentError.new("Unknown option: {{ key.id }}")
+        {% end %}
+      {% end %}
+
       defaults = settings
       configured_colors = defaults.colors_enabled
 

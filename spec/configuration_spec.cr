@@ -28,6 +28,26 @@ private def strip_ansi(value : String) : String
 end
 
 describe "AwesomePrint.configure" do
+  it "rejects unknown options instead of ignoring misspelled names" do
+    expect_raises(ArgumentError, "Unknown option: limti") do
+      AwesomePrint.format([1, 2, 3], limti: 1)
+    end
+  end
+
+  it "rejects unknown ap! options before writing output" do
+    io = IO::Memory.new
+    previous_output = AwesomePrint.output
+    begin
+      AwesomePrint.output = io
+      expect_raises(ArgumentError, "Unknown option: color_enabled") do
+        ap!(1, color_enabled: false)
+      end
+      io.to_s.should eq("")
+    ensure
+      AwesomePrint.output = previous_output
+    end
+  end
+
   it "applies configured defaults to ap!" do
     reset_awesome_print_settings
 
