@@ -35,8 +35,43 @@ describe AwesomePrint::Formatters::ExceptionFormatter do
     output = AwesomePrint::Formatters::ExceptionFormatter.new(error, inspector).format
 
     output.should eq(%(Exception("bad value")
+    caused by:
+        RuntimeError("root cause")))
+  end
+
+  it "uses the enclosing mapping's indentation for nested causes" do
+    error = Exception.new("outer", RuntimeError.new("inner"))
+    value = {error: error}
+    inspector = AwesomePrint::Inspector.new(colors_enabled: false, indent_size: 4, show_backtrace: false)
+    expected = <<-TEXT
+{
+    error: Exception("outer")
+        caused by:
+            RuntimeError("inner")
+}
+TEXT
+
+    AwesomePrint.format(value, inspector).should eq(expected)
+    io = IO::Memory.new
+    inspector.write_awesome(io, value)
+    io.to_s.should eq(expected)
+    inspector.current_indentation.should eq(0)
+  end
+
+  it "indents each cause and its backtrace by the configured step" do
+    inner = raised_exception("inner")
+    middle = Exception.new("middle", inner)
+    outer = Exception.new("outer", middle)
+
+    output = AwesomePrint.format(outer, indent_size: 2, backtrace_limit: 1)
+    output.should start_with <<-TEXT
+Exception("outer")
   caused by:
-    RuntimeError("root cause")))
+    Exception("middle")
+      caused by:
+        ArgumentError("inner")
+TEXT
+    output.should contain("\n          from ")
   end
 
   it "prints backtrace by default when present" do
@@ -44,7 +79,7 @@ describe AwesomePrint::Formatters::ExceptionFormatter do
     output = AwesomePrint::Formatters::ExceptionFormatter.new(raised_exception, inspector).format
 
     output.should contain(%(ArgumentError("bad value")))
-    output.should contain("\n  from ")
+    output.should contain("\n    from ")
     output.should contain("spec/exception_formatter_spec.cr")
   end
 
@@ -52,7 +87,7 @@ describe AwesomePrint::Formatters::ExceptionFormatter do
     inspector = AwesomePrint::Inspector.new(colors_enabled: false, backtrace_limit: 1)
     output = AwesomePrint::Formatters::ExceptionFormatter.new(raised_exception, inspector).format
 
-    output.should contain("\n  from ")
+    output.should contain("\n    from ")
     output.should contain("... ")
     output.should contain("more frames")
   end

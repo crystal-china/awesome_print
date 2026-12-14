@@ -167,6 +167,8 @@ ap!(object, object_id: false)
 ap!(error, backtrace_limit: 5)
 ```
 
+Exception backtraces and cause chains use the enclosing indentation and `indent_size`.
+
 Objects that implement `to_h` and return a `Hash` or `NamedTuple` are formatted as mappings by
 default. Use `raw: true` to inspect their instance variables instead.
 

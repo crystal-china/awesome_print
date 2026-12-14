@@ -8,18 +8,18 @@ module AwesomePrint
       end
 
       def format : String
-        format_exception(exception)
+        String.build { |io| write_exception(io, exception) }
       end
 
-      private def format_exception(error : Exception, depth : Int32 = 0) : String
-        String.build do |io|
-          io << exception_header(error)
+      private def write_exception(io : IO, error : Exception) : Nil
+        io << exception_header(error)
 
+        indented do
           if inspector.show_backtrace
             frames = limited_backtrace(error.backtrace?)
             frames.each do |frame|
               io << '\n'
-              io << nested_indent(depth + 1)
+              io << indent
               io << frame_prefix(frame)
               io << format_frame(frame)
             end
@@ -27,10 +27,12 @@ module AwesomePrint
 
           if cause = error.cause
             io << '\n'
-            io << nested_indent(depth + 1)
+            io << indent
             io << colorize("caused by:", :keyword)
-            io << '\n'
-            io << indent_block(format_exception(cause, depth + 1), depth + 2)
+            indented do
+              io << '\n' << indent
+              write_exception(io, cause)
+            end
           end
         end
       end
@@ -110,15 +112,6 @@ module AwesomePrint
       private def relative_frame(frame : String) : String
         root = "#{Dir.current}/"
         frame.gsub(root, "")
-      end
-
-      private def nested_indent(depth : Int32) : String
-        " " * (depth * 2)
-      end
-
-      private def indent_block(text : String, depth : Int32) : String
-        prefix = nested_indent(depth)
-        text.lines.join("\n") { |line| "#{prefix}#{line}" }
       end
     end
   end
