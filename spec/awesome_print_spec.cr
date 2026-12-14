@@ -177,6 +177,26 @@ describe AwesomePrint do
     end
   end
 
+  it "formats and prints a union of hashes with different value types" do
+    values = [{"items" => [1]}, {"items" => ["a"]}]
+    previous_output = AwesomePrint.output
+
+    begin
+      values.each_with_index do |value, index|
+        item = index == 0 ? "1" : %("a")
+        expected = "{\n  \"items\" => [\n    [0] #{item}\n  ]\n}"
+        AwesomePrint.format(value, indent_size: 2).should eq(expected)
+
+        io = IO::Memory.new
+        AwesomePrint.output = io
+        ap!(value, indent_size: 2, colors_enabled: false).should be(value)
+        io.to_s.should end_with("\n#{expected}\n")
+      end
+    ensure
+      AwesomePrint.output = previous_output
+    end
+  end
+
   it "uses the same default indentation for ap! and AwesomePrint.format" do
     io = IO::Memory.new
     AwesomePrint.output = io

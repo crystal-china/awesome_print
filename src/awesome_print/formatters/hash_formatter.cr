@@ -1,9 +1,10 @@
 module AwesomePrint
   module Formatters
-    class HashFormatter(K, V) < BaseFormatter
-      getter hash : Hash(K, V)
+    # Keep the complete hash type so unions of differently typed hashes work.
+    class HashFormatter(H) < BaseFormatter
+      getter hash : H
 
-      def initialize(@hash : Hash(K, V), inspector : Inspector)
+      def initialize(@hash : H, inspector : Inspector)
         super(inspector)
       end
 
@@ -23,8 +24,9 @@ module AwesomePrint
       end
 
       private def printable_keys
-        entries = hash.map do |key, value|
-          {format_key(key), value, key_type(key)}
+        entries = [] of {String, typeof(hash.first[1]), Symbol}
+        hash.each do |key, value|
+          entries << {format_key(key), value, key_type(key)}
         end
 
         if inspector.order.sorted?
