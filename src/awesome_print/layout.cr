@@ -65,15 +65,15 @@ module AwesomePrint
       write_group(io, @root, @inspector.current_column)
     end
 
-    private def write_group(io : IO, group : Group, column : Int32, flat : Bool = false) : Int32
+    private def write_group(io : IO, group : Group, column : Int32, flat : Bool = false, trailing_width : Int32 = 0) : Int32
       width = @inspector.width
       if width && @inspector.multiline
-        flat ||= (size = group.width) ? column + size <= width : false
+        flat ||= (size = group.width) ? column + size + trailing_width <= width : false
       else
         flat = true
       end
 
-      group.parts.each do |part|
+      group.parts.each_with_index do |part, index|
         case part
         when Text
           io << part.value
@@ -91,10 +91,38 @@ module AwesomePrint
             column = part.indentation
           end
         when Group
-          column = write_group(io, part, column, flat)
+          if flat
+            column = write_group(io, part, column, true)
+          else
+            following_width, complete = prefix_width(group.parts, index + 1)
+            following_width += trailing_width if complete
+            column = write_group(io, part, column, false, following_width)
+          end
         end
       end
       column
+    end
+
+    # Reserve following text up to the next possible or literal line break.
+    private def prefix_width(parts : Array(Text | Break | Group), start : Int32 = 0) : {Int32, Bool}
+      width = 0
+      (start...parts.size).each do |index|
+        case part = parts[index]
+        when Text
+          if size = part.width
+            width += size
+          else
+            return {width + visible_size(part.value.partition('\n')[0]), false}
+          end
+        when Break
+          return {width, false}
+        when Group
+          size, complete = prefix_width(part.parts)
+          width += size
+          return {width, false} unless complete
+        end
+      end
+      {width, true}
     end
 
     private def visible_size(text : String) : Int32

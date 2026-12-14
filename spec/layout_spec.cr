@@ -58,6 +58,24 @@ describe "Width layout" do
     layout_call(AwesomePrint::Inspector.new(width: 1, multiline: false, colors_enabled: false)).should eq("call(alpha, beta)")
   end
 
+  it "reserves enclosing suffixes when deciding whether nested groups fit" do
+    inspector = AwesomePrint::Inspector.new(width: 15)
+    output = AwesomePrint.layout(inspector) do |layout|
+      layout.text("call(")
+      layout.group do
+        layout.group do
+          layout.text("a,")
+          layout.breakable
+          layout.text("b")
+        end
+        layout.text(")")
+      end
+      layout.text(" : Nil")
+    end
+
+    output.should eq("call(a,\nb) : Nil")
+  end
+
   it "uses configured width and accepts per-call overrides" do
     previous_width = AwesomePrint.settings.width
     begin
