@@ -49,7 +49,7 @@ text = AwesomePrint.format(user)
 ```
 
 `AwesomePrint.format(...)` returns plain text by default. Use `colors_enabled: true` for ANSI
-colors. `ap!` prints with colors by default.
+colors. `ap!` selects colors automatically for terminal output.
 
 ## Options
 
@@ -70,7 +70,7 @@ Common options:
 - `order: :natural | :sorted`
 - `hash_format: :symbol | :rocket | :json`
 - `raw: false`
-- `colors_enabled: true`
+- `colors_enabled: true | false` (optional explicit override)
 - `show_backtrace: true`
 - `backtrace_limit: 8`
 - `object_id: true`
@@ -146,8 +146,14 @@ ap!(users, limit: 5)
 AwesomePrint.format(user, object_id: true)
 ```
 
-`ap!` uses colors by default. `AwesomePrint.format(...)` returns plain text by default, unless
-`colors_enabled` is configured or passed explicitly.
+`ap!` enables colors automatically when the current `AwesomePrint.output` is a terminal,
+`TERM` is not `dumb`, and `NO_COLOR` is unset or empty. Redirected output is plain text.
+`AwesomePrint.format(...)` returns plain text by default regardless of the output destination.
+
+Per-call `colors_enabled: true` or `false` takes precedence over the configured value.
+A configured boolean overrides automatic detection, including `NO_COLOR`. Set
+`settings.colors_enabled = nil` to restore automatic selection. An explicitly supplied
+Inspector uses its own color setting.
 
 ## Examples
 
