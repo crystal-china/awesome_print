@@ -92,4 +92,11 @@ describe AwesomePrint::Inspector do
     inspector.write_awesome(io, values)
     io.to_s.should eq(output)
   end
+
+  it "formats named tuple fields declared with recursive value aliases" do
+    value = "one".as(RecursiveArrayValueForAwesomePrint)
+    output = AwesomePrint.format({node: value}, multiline: false, order: :sorted)
+
+    output.should eq(%({ node: "one" }))
+  end
 end

@@ -27,7 +27,12 @@ module AwesomePrint
         named_tuple.each do |key, value|
           entries << {key, value}
         end
-        entries = entries.sort_by(&.[0].to_s) if inspector.order.sorted?
+        if inspector.order.sorted?
+          # Keep recursive field values out of the sorter's comparison records.
+          indices = (0...entries.size).to_a
+          indices.sort_by! { |index| entries[index][0].to_s }
+          entries = indices.map { |index| entries[index] }
+        end
 
         entries.map do |key, value|
           {format_key(key), value}
