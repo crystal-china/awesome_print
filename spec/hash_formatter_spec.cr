@@ -80,6 +80,15 @@ TEXT
     output.should eq(%({ "a" => 2, "m" => 3, "z" => 1 }))
   end
 
+  it "keeps sorted key order unchanged when colors are enabled" do
+    value = {"a" => 1, false => 2}
+    plain = AwesomePrint.format(value, order: :sorted, multiline: false)
+    colored = AwesomePrint.format(value, order: :sorted, multiline: false, colors_enabled: true)
+
+    plain.should eq(%({ "a" => 1, false => 2 }))
+    strip_ansi(colored).should eq(plain)
+  end
+
   it "applies output limiting to long single line hashes" do
     inspector = AwesomePrint::Inspector.new(multiline: false, limit: 5, colors_enabled: false, order: :sorted)
     output = AwesomePrint::Formatters::HashFormatter.new({"g" => 7, "b" => 2, "f" => 6, "a" => 1, "e" => 5, "c" => 3, "d" => 4}, inspector).format

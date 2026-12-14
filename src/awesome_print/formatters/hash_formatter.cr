@@ -31,7 +31,7 @@ module AwesomePrint
         end
 
         if inspector.order.sorted?
-          entries.sort_by { |entry| entry[0] }
+          entries.sort_by { |entry| colorless(entry[0]) }
         else
           entries
         end
