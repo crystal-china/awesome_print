@@ -26,6 +26,29 @@ private def with_color_output(output : IO::Memory, no_color : String? = nil, &)
 end
 
 describe "Default color policy" do
+  it "detects colors from the per-call IO rather than the global output" do
+    terminal = TerminalOutputForAwesomePrint.new
+    redirected = IO::Memory.new
+
+    with_color_output(terminal) do
+      ap!(1, io: redirected)
+      redirected.to_s.should_not contain("\e[")
+      terminal.to_s.should eq("")
+    end
+
+    redirected.clear
+    with_color_output(redirected) do
+      ap!(1, io: terminal)
+      terminal.to_s.should contain(AwesomePrint::Colors.number("1"))
+      redirected.to_s.should eq("")
+
+      terminal.clear
+      ENV["NO_COLOR"] = "1"
+      ap!(1, io: terminal)
+      terminal.to_s.should_not contain("\e[")
+    end
+  end
+
   it "uses plain text when ap! output is redirected" do
     output = IO::Memory.new
     with_color_output(output) do

@@ -38,16 +38,10 @@ describe "Index and limit options" do
 
   it "passes index: false to the omission line through ap!" do
     output = IO::Memory.new
-    previous_output = AwesomePrint.output
 
-    begin
-      AwesomePrint.output = output
-      ap!([1, 2, 3, 4, 5], index: false, limit: 3, indent_size: 2, colors_enabled: false)
+    ap!([1, 2, 3, 4, 5], io: output, index: false, limit: 3, indent_size: 2, colors_enabled: false)
 
-      output.to_s.should end_with("[\n  1,\n  ..,\n  5\n]\n")
-    ensure
-      AwesomePrint.output = previous_output
-    end
+    output.to_s.should end_with("[\n  1,\n  ..,\n  5\n]\n")
   end
 
   it "rejects zero and negative limits at inspector construction" do
@@ -66,18 +60,12 @@ describe "Index and limit options" do
 
   it "rejects invalid limits before ap! writes output" do
     output = IO::Memory.new
-    previous_output = AwesomePrint.output
 
-    begin
-      AwesomePrint.output = output
-      expect_raises(ArgumentError, "Invalid limit: -1. Expected a positive integer or nil.") do
-        ap!([1, 2, 3], limit: -1)
-      end
-
-      output.to_s.should eq("")
-    ensure
-      AwesomePrint.output = previous_output
+    expect_raises(ArgumentError, "Invalid limit: -1. Expected a positive integer or nil.") do
+      ap!([1, 2, 3], io: output, limit: -1)
     end
+
+    output.to_s.should eq("")
   end
 
   it "validates limits from global configuration" do

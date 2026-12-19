@@ -13,17 +13,11 @@ end
 describe AwesomePrint::Formatters::ArrayFormatter do
   it "formats empty NoReturn arrays through format and ap!" do
     values = [] of NoReturn
-    previous_output = AwesomePrint.output
-    begin
-      [false, true].each do |multiline|
-        AwesomePrint.format(values, multiline: multiline).should eq("[]")
-        output = IO::Memory.new
-        AwesomePrint.output = output
-        ap!(values, multiline: multiline, colors_enabled: false).should be(values)
-        output.to_s.should end_with("\n[]\n")
-      end
-    ensure
-      AwesomePrint.output = previous_output
+    [false, true].each do |multiline|
+      AwesomePrint.format(values, multiline: multiline).should eq("[]")
+      output = IO::Memory.new
+      ap!(values, io: output, multiline: multiline, colors_enabled: false).should be(values)
+      output.to_s.should end_with("\n[]\n")
     end
   end
 

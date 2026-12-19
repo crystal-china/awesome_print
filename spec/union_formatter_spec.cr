@@ -1,18 +1,12 @@
 require "./spec_helper"
 
 private def check_union_formatting(values, expected)
-  previous_output = AwesomePrint.output
-  begin
-    values.each_with_index do |value, index|
-      AwesomePrint.format(value, multiline: false).should eq(expected[index])
+  values.each_with_index do |value, index|
+    AwesomePrint.format(value, multiline: false).should eq(expected[index])
 
-      io = IO::Memory.new
-      AwesomePrint.output = io
-      ap!(value, colors_enabled: false)
-      io.to_s.should end_with("\n#{AwesomePrint.format(value)}\n")
-    end
-  ensure
-    AwesomePrint.output = previous_output
+    io = IO::Memory.new
+    ap!(value, io: io, colors_enabled: false)
+    io.to_s.should end_with("\n#{AwesomePrint.format(value)}\n")
   end
 end
 

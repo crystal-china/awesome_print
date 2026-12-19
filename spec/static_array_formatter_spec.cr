@@ -57,15 +57,9 @@ TEXT
     value = StaticArray[1, 2, 3]
     formatted = AwesomePrint.format(value, multiline: false)
     io = IO::Memory.new
-    previous_output = AwesomePrint.output
 
-    begin
-      AwesomePrint.output = io
-      ap!(value, multiline: false, colors_enabled: false)
+    ap!(value, io: io, multiline: false, colors_enabled: false)
 
-      io.to_s.should end_with("\n#{formatted}\n")
-    ensure
-      AwesomePrint.output = previous_output
-    end
+    io.to_s.should end_with("\n#{formatted}\n")
   end
 end

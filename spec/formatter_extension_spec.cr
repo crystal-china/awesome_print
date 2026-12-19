@@ -50,18 +50,12 @@ TEXT
     values = [value, WrappedValueForAwesomePrint.new("two")] of ExternalValueForAwesomePrint
     group = {"values" => WrappedValueForAwesomePrint.new([1, 2, 3, 4, 5])}
     output = IO::Memory.new
-    previous_output = AwesomePrint.output
 
-    begin
-      AwesomePrint.output = output
-      ap!(value, values, group, index: false, limit: 3, indent_size: 2, colors_enabled: false).should eq({value, values, group})
+    ap!(value, values, group, io: output, index: false, limit: 3, indent_size: 2, colors_enabled: false).should eq({value, values, group})
 
-      output.to_s.should contain("\n7\n")
-      output.to_s.should contain("[\n  7,\n  \"two\"\n]")
-      output.to_s.should end_with("#{AwesomePrint.format(group, index: false, limit: 3, indent_size: 2)}\n")
-    ensure
-      AwesomePrint.output = previous_output
-    end
+    output.to_s.should contain("\n7\n")
+    output.to_s.should contain("[\n  7,\n  \"two\"\n]")
+    output.to_s.should end_with("#{AwesomePrint.format(group, index: false, limit: 3, indent_size: 2)}\n")
   end
 
   it "falls back to struct fields in raw mode through format and ap!" do
@@ -69,15 +63,9 @@ TEXT
     rendered = AwesomePrint.format(value, raw: true, multiline: false)
     rendered.should eq("WrappedValueForAwesomePrint(Int32) { @value = 7 }")
     output = IO::Memory.new
-    previous_output = AwesomePrint.output
 
-    begin
-      AwesomePrint.output = output
-      ap!(value, raw: true, multiline: false, colors_enabled: false)
+    ap!(value, io: output, raw: true, multiline: false, colors_enabled: false)
 
-      output.to_s.should end_with("#{rendered}\n")
-    ensure
-      AwesomePrint.output = previous_output
-    end
+    output.to_s.should end_with("#{rendered}\n")
   end
 end

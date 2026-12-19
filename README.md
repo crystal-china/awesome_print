@@ -147,7 +147,23 @@ ap!(users, limit: 5)
 AwesomePrint.format(user, object_id: true)
 ```
 
-`ap!` enables colors automatically when the current `AwesomePrint.output` is a terminal,
+Pass `io:` to choose the destination for one call without changing `AwesomePrint.output`:
+
+```crystal
+ap!(user, io: STDERR)
+
+buffer = IO::Memory.new
+ap!(user, users, io: buffer, limit: 5)
+text = buffer.to_s
+```
+
+The destination is evaluated once and used for every expression's header and value.
+Omitting `io:` uses `AwesomePrint.output`, which defaults to `STDOUT`. Return values
+are unchanged. `AwesomePrint.print` also accepts `io:`. When constructing an Inspector
+separately, use `AwesomePrint::Inspector.from_defaults(io: destination)` to detect colors
+for that IO.
+
+`ap!` enables colors automatically when the selected output IO is a terminal,
 `TERM` is not `dumb`, and `NO_COLOR` is unset or empty. Redirected output is plain text.
 `AwesomePrint.format(...)` returns plain text by default regardless of the output destination.
 

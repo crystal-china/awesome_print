@@ -69,16 +69,10 @@ TEXT
   it "uses the same width for streamed ap! output and formatted strings" do
     value = SignatureLayoutValue.new("def call(first : Int32, second : String)")
     output = IO::Memory.new
-    previous_output = AwesomePrint.output
 
-    begin
-      AwesomePrint.output = output
-      ap!(value, width: 30, colors_enabled: false).should eq(value)
+    ap!(value, io: output, width: 30, colors_enabled: false).should eq(value)
 
-      output.to_s.should end_with("\n#{AwesomePrint.format(value, width: 30)}\n")
-      output.to_s.should contain("def call(\n")
-    ensure
-      AwesomePrint.output = previous_output
-    end
+    output.to_s.should end_with("\n#{AwesomePrint.format(value, width: 30)}\n")
+    output.to_s.should contain("def call(\n")
   end
 end

@@ -84,12 +84,12 @@ module AwesomePrint
       yield settings
     end
 
-    def self.from_defaults(*, default_colors_enabled : Bool = automatic_colors?, **options) : Inspector
+    def self.from_defaults(*, io : IO = AwesomePrint.output, default_colors_enabled : Bool = automatic_colors?(io), **options) : Inspector
       from_defaults(options, default_colors_enabled)
     end
 
-    private def self.automatic_colors? : Bool
-      AwesomePrint.output.tty? && ENV["TERM"]? != "dumb" && !ENV["NO_COLOR"]?.try(&.empty?.!)
+    private def self.automatic_colors?(io : IO) : Bool
+      io.tty? && ENV["TERM"]? != "dumb" && !ENV["NO_COLOR"]?.try(&.empty?.!)
     end
 
     private def self.from_defaults(options : T, default_colors_enabled : Bool) : Inspector forall T

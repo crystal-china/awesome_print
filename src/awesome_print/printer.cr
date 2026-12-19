@@ -9,14 +9,14 @@ module AwesomePrint
     format(value, Inspector.from_defaults(**options, default_colors_enabled: false))
   end
 
-  def self.print(*, expression : String, value, file : String, line : Int32, inspector : Inspector = Inspector.from_defaults)
+  def self.print(*, expression : String, value, file : String, line : Int32, io : IO = output, inspector : Inspector = Inspector.from_defaults(io: io))
     rendered_type = typeof(value).to_s
 
-    output << header(file, line, expression, rendered_type, inspector)
-    output << '\n'
-    pretty_into(output, value, inspector)
-    output << '\n'
-    output.flush
+    io << header(file, line, expression, rendered_type, inspector)
+    io << '\n'
+    pretty_into(io, value, inspector)
+    io << '\n'
+    io.flush
   end
 
   private def self.pretty(value, inspector : Inspector) : String

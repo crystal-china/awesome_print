@@ -18,9 +18,8 @@ end
 describe AwesomePrint do
   it "prints file, line, expression, pretty value, and type" do
     io = IO::Memory.new
-    AwesomePrint.output = io
 
-    value = ap!([1, 2, 3])
+    value = ap!([1, 2, 3], io: io)
 
     value.should eq([1, 2, 3])
 
@@ -35,9 +34,8 @@ describe AwesomePrint do
 
   it "returns the original value from expressions" do
     io = IO::Memory.new
-    AwesomePrint.output = io
 
-    value = ap!(1 + 2)
+    value = ap!(1 + 2, io: io)
 
     value.should eq(3)
     output = strip_ansi(io.to_s)
@@ -47,9 +45,8 @@ describe AwesomePrint do
 
   it "prints each argument and returns them as a tuple when given multiple expressions" do
     io = IO::Memory.new
-    AwesomePrint.output = io
 
-    values = ap!(1, "two")
+    values = ap!(1, "two", io: io)
 
     values.should eq({1, "two"})
 
@@ -62,10 +59,9 @@ describe AwesomePrint do
 
   it "passes formatter options through ap!" do
     io = IO::Memory.new
-    AwesomePrint.output = io
     person = PersonForApMacro.new("Diana", 1, false, "active")
 
-    value = ap!(person, order: :sorted)
+    value = ap!(person, io: io, order: :sorted)
 
     value.should be(person)
     output = strip_ansi(io.to_s)
@@ -77,10 +73,9 @@ describe AwesomePrint do
 
   it "passes object_id options through ap!" do
     io = IO::Memory.new
-    AwesomePrint.output = io
     person = PersonForApMacro.new("Diana", 1, false, "active")
 
-    value = ap!(person, object_id: false)
+    value = ap!(person, io: io, object_id: false)
 
     value.should be(person)
     output = strip_ansi(io.to_s)
@@ -90,9 +85,8 @@ describe AwesomePrint do
 
   it "passes multiline options through ap!" do
     io = IO::Memory.new
-    AwesomePrint.output = io
 
-    value = ap!([1, 2, 3], multiline: false)
+    value = ap!([1, 2, 3], io: io, multiline: false)
 
     value.should eq([1, 2, 3])
     strip_ansi(io.to_s).should contain("[ 1, 2, 3 ]")
@@ -100,9 +94,8 @@ describe AwesomePrint do
 
   it "passes limit options through ap!" do
     io = IO::Memory.new
-    AwesomePrint.output = io
 
-    value = ap!([1, 2, 3, 4, 5, 6, 7], limit: 5)
+    value = ap!([1, 2, 3, 4, 5, 6, 7], io: io, limit: 5)
 
     value.should eq([1, 2, 3, 4, 5, 6, 7])
     output = strip_ansi(io.to_s)
@@ -115,9 +108,8 @@ describe AwesomePrint do
 
   it "does not format omitted elements when ap! prints a limited array" do
     io = IO::Memory.new
-    AwesomePrint.output = io
 
-    value = ap!([1, 2, ExplosiveForApMacro.new, ExplosiveForApMacro.new, ExplosiveForApMacro.new, 6, 7], limit: 5)
+    value = ap!([1, 2, ExplosiveForApMacro.new, ExplosiveForApMacro.new, ExplosiveForApMacro.new, 6, 7], io: io, limit: 5)
 
     value.size.should eq(7)
     output = strip_ansi(io.to_s)
@@ -130,9 +122,8 @@ describe AwesomePrint do
 
   it "applies options to every argument when given multiple expressions" do
     io = IO::Memory.new
-    AwesomePrint.output = io
 
-    values = ap!([3, 1, 2], {"z" => 1, "a" => 2}, multiline: false, order: :sorted)
+    values = ap!([3, 1, 2], {"z" => 1, "a" => 2}, io: io, multiline: false, order: :sorted)
 
     values.should eq({[3, 1, 2], {"z" => 1, "a" => 2}})
     output = strip_ansi(io.to_s)
@@ -142,12 +133,16 @@ describe AwesomePrint do
 
   it "returns a formatted string without printing when using AwesomePrint.format" do
     io = IO::Memory.new
-    AwesomePrint.output = io
+    previous_output = AwesomePrint.output
+    begin
+      AwesomePrint.output = io
+      output = AwesomePrint.format([1, 2, 3], multiline: false)
 
-    output = AwesomePrint.format([1, 2, 3], multiline: false)
-
-    output.should eq("[ 1, 2, 3 ]")
-    io.to_s.should eq("")
+      output.should eq("[ 1, 2, 3 ]")
+      io.to_s.should eq("")
+    ensure
+      AwesomePrint.output = previous_output
+    end
   end
 
   it "returns plain text by default when using AwesomePrint.format" do
@@ -170,38 +165,29 @@ describe AwesomePrint do
       value = numbers ? [1, 2] : ["a", "b"]
       expected = numbers ? "[ 1, 2 ]" : "[ \"a\", \"b\" ]"
       io = IO::Memory.new
-      AwesomePrint.output = io
 
-      ap!(value, multiline: false, colors_enabled: false).should be(value)
+      ap!(value, io: io, multiline: false, colors_enabled: false).should be(value)
       io.to_s.should end_with("\n#{expected}\n")
     end
   end
 
   it "formats and prints a union of hashes with different value types" do
     values = [{"items" => [1]}, {"items" => ["a"]}]
-    previous_output = AwesomePrint.output
+    values.each_with_index do |value, index|
+      item = index == 0 ? "1" : %("a")
+      expected = "{\n  \"items\" => [\n    [0] #{item}\n  ]\n}"
+      AwesomePrint.format(value, indent_size: 2).should eq(expected)
 
-    begin
-      values.each_with_index do |value, index|
-        item = index == 0 ? "1" : %("a")
-        expected = "{\n  \"items\" => [\n    [0] #{item}\n  ]\n}"
-        AwesomePrint.format(value, indent_size: 2).should eq(expected)
-
-        io = IO::Memory.new
-        AwesomePrint.output = io
-        ap!(value, indent_size: 2, colors_enabled: false).should be(value)
-        io.to_s.should end_with("\n#{expected}\n")
-      end
-    ensure
-      AwesomePrint.output = previous_output
+      io = IO::Memory.new
+      ap!(value, io: io, indent_size: 2, colors_enabled: false).should be(value)
+      io.to_s.should end_with("\n#{expected}\n")
     end
   end
 
   it "uses the same default indentation for ap! and AwesomePrint.format" do
     io = IO::Memory.new
-    AwesomePrint.output = io
 
-    ap!([1, 2, 3])
+    ap!([1, 2, 3], io: io)
     ap_output = strip_ansi(io.to_s)
     formatted = AwesomePrint.format([1, 2, 3])
 

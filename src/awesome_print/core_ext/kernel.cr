@@ -1,6 +1,6 @@
 module AwesomePrint
   module KernelExtension
-    macro ap!(*args, file = __FILE__, line = __LINE__, **options)
+    macro ap!(*args, file = __FILE__, line = __LINE__, io = ::AwesomePrint.output, **options)
       {% unless args.empty? %}
         %arg_values = {
           {% for arg in args %}
@@ -14,13 +14,11 @@ module AwesomePrint
           {% end %}
         }
 
-        {% unless options.empty? %}
-          %ap_inspector = ::AwesomePrint::Inspector.from_defaults(
-            {{ options.double_splat }}
-          )
-        {% else %}
-          %ap_inspector = ::AwesomePrint::Inspector.from_defaults
-        {% end %}
+        %ap_output = {{ io }}
+        %ap_inspector = ::AwesomePrint::Inspector.from_defaults(
+          io: %ap_output,
+          {{ options.double_splat }}
+        )
 
         {% for arg, i in args %}
           ::AwesomePrint.print(
@@ -28,6 +26,7 @@ module AwesomePrint
             value: %arg_values[{{ i }}],
             file: {{ file }},
             line: {{ line }},
+            io: %ap_output,
             inspector: %ap_inspector
           )
         {% end %}
